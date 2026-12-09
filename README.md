@@ -5,8 +5,6 @@ A 3-hour hands-on workshop at the Oslo Bioinformatics Workshop Week 2026
 
 **Instructor**: Aziz Khan (MBZUAI).
 
-**Helper**: Jaime Castro-Mondragon (Akershus universitetssykehus HF).
-
 **Workshop website:** <https://khanlab.bio/obiwow26-pixi-workshop/>
 
 ## About

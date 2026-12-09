@@ -50,8 +50,8 @@ few seconds if you prepared; the first time it takes minutes.
 
 ::: {.callout-warning title="Not prepared?"}
 Start the [preparation](00-setup.qmd) now, steps 2 to 4, and follow along on
-a neighbour's screen while it downloads. Tell a helper if the download is
-very slow.
+a neighbour's screen while it downloads. Tell the instructor if the download
+is very slow.
 :::
 
 ## 2. What "reproducible" means (3 minutes)

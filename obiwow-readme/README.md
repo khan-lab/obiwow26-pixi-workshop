@@ -16,10 +16,6 @@ folder only links to them.
 
 - Aziz Khan, MBZUAI, Abu Dhabi
 
-#### Helpers
-
-- Jaime Castro-Mondragon,  Akershus universitetssykehus HF
-
 ## Learning objectives
 
 After this workshop you can:

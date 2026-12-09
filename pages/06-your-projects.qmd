@@ -52,7 +52,7 @@ packages `bioconductor-...`, for example `bioconductor-deseq2`; R itself is
 `r-base` on conda-forge).
 
 ::: {.callout-important title="Exit task (workshop outcome 4)"}
-Show a helper (or write in the feedback form) the output of `pixi task list`
+Show the instructor (or write in the feedback form) the output of `pixi task list`
 and `pixi list --explicit` for **your** project, and the `PIXI_CACHE_DIR`
 you would use on your cluster (step 3).
 :::
