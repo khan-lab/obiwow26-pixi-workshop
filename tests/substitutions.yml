@@ -1,0 +1,8 @@
+# Text swapped in tutorial code blocks before tests run, for things that do
+# not exist yet in a test run. {ROOT} is this repository's folder. Remove an
+# entry once the real thing can be used.
+
+# The workshop repository is not on GitHub yet, and no git commands are used
+# while building: "clone" it by copying what Git would track. A folder name
+# after the URL (as in `git clone URL fresh-clone`) is passed on.
+"pixi exec git clone https://github.com/khan-lab/obiwow26-pixi-workshop.git": "bash \"{ROOT}/tests/clean_copy_repo.sh\" \"{ROOT}\""

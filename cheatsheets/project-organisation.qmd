@@ -1,0 +1,81 @@
+---
+title: "Project organisation"
+subtitle: "A well-organised project keeps raw data read-only, can rebuild every result, and shows with checksums that its data has not changed."
+description: "This sheet covers the workshop template, what goes in each folder and in Git, and the commands to download data and check its checksums."
+sources:
+  - "**Adapted from:** *CBIO7501, Project and data cheat sheet*, Aziz Khan. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://khanlab.bio/cbio7501-f26/cheatsheets/project-and-data.html>"
+---
+
+## Start a project
+
+| What you want | Command |
+|------------|------------------------|
+| A project from the workshop template (it asks you questions) | `pixi exec cookiecutter obiwow26-pixi-workshop/template` |
+| ... straight from GitHub (needs Git, which `--spec git` adds) | `pixi exec --spec cookiecutter --spec git -- cookiecutter gh:khan-lab/obiwow26-pixi-workshop --directory template` |
+| The same without questions | add `--no-input` and answers as `key="value"`, e.g. `project_name="My own project" include_ltee_example=no` |
+| See what it made | `find . -type f | sort` |
+| Then add the software | `pixi init -c conda-forge -c bioconda` in the new folder |
+
+Taught in [Part 2](../pages/02-organise.qmd#generate-the-project-from-the-template),
+then [Part 3](../pages/03-pixi.qmd#turn-the-project-into-a-pixi-workspace).
+
+## Where things go
+
+| Folder or file | What goes in it | Edited by hand? | In Git? |
+|----------------|-----------------|-----------------|---------|
+| `README.md` | what the project is and how to rerun it | yes | yes |
+| `LICENSE` | the licence you chose | once | yes |
+| `metadata/` | sample sheet, data sources, checksums | yes | yes |
+| `scripts/` | code, run from the project folder | yes | yes |
+| `data/raw/` | downloaded data: read-only, never edited | no, a script fetches it | no (only its README) |
+| `data/processed/` | data made from the raw data by code | no | no |
+| `results/` | everything the analysis makes: delete and rebuild any time | no | no (only its README) |
+| `pixi.toml` | the software you ask for, and the tasks | yes, or with `pixi add` | yes |
+| `pixi.lock` | exactly what was installed, for every platform | no, Pixi writes it | yes |
+| `.pixi/` | the installed environment | no | no |
+
+: {tbl-colwidths="[17,43,22,18]"}
+
+## Rules worth keeping
+
+- **Raw data is read-only.** Download it with a script, check it against
+  checksums, never edit it; fix problems in code.
+- **Everything derived can be deleted and rebuilt** by one command
+  (`pixi run all`).
+- **Metadata is small, written by hand and kept in Git**: the sample sheet,
+  where the data came from, the checksums.
+- **Run everything from the project folder, with relative paths**
+  (`metadata/samples.tsv`, never `/Users/you/...`), so the project works
+  wherever it is copied.
+- **Name files so that they sort and programs can read them**: no spaces,
+  ISO dates (`2026-12-11`), leading zeros (`sample-01`), the same order of
+  parts every time.
+- **Share the recipe, not the kitchen**: `pixi.toml`, `pixi.lock`, scripts,
+  metadata and README ([Part 5](../pages/05-reproduce.qmd#the-recipe-what-you-share)).
+- **Start the README on day one.**
+
+## Get and check data
+
+| What you want | Command |
+|------------|------------------------|
+| Download a file, retrying on network errors | `curl -L --fail --retry 5 -o FILE URL` |
+| Unpack a `.tar.gz` archive into a folder | `tar -xzf FILE.tar.gz -C FOLDER` |
+| Look at the first read of a FASTQ file | `head -4 FILE.fastq` |
+| Record checksums of the files you keep, Linux | `sha256sum data/raw/fastq/*.fastq > metadata/checksums.sha256` |
+| ... macOS | `shasum -a 256 data/raw/fastq/*.fastq > metadata/checksums.sha256` |
+| Check every file against them, Linux / macOS | `sha256sum -c metadata/checksums.sha256`, `shasum -a 256 -c metadata/checksums.sha256` |
+| Make raw data read-only | `chmod a-w data/raw/fastq/*` |
+| Download and verify everything, the workshop's way | `pixi run download` |
+| Only verify | `pixi run python scripts/download_data.py --verify-only` |
+
+## Official references
+
+There is no official cheat sheet for organising projects. These are the
+references the workshop builds on:
+
+- Cookiecutter, *Usage* (how templates are found and filled in): <https://cookiecutter.readthedocs.io/en/stable/usage.html>
+- The workshop template and its README: <https://github.com/khan-lab/obiwow26-pixi-workshop/tree/main/template>
+- Noble WS (2009). A quick guide to organizing computational biology projects. *PLoS Comput Biol* 5:e1000424. <https://doi.org/10.1371/journal.pcbi.1000424>
+- Wilson G et al. (2017). Good enough practices in scientific computing. *PLoS Comput Biol* 13:e1005510. <https://doi.org/10.1371/journal.pcbi.1005510>
+- The Carpentries Incubator, *FAIR in (biological) practice*: <https://carpentries-incubator.github.io/fair-bio-practice/>
+- The full course's cheat sheet adds data management, FAIR and CARE: <https://khanlab.bio/cbio7501-f26/cheatsheets/project-and-data.html>

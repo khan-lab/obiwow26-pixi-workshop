@@ -1,0 +1,190 @@
+---
+title: "2. Organise a project"
+subtitle: "A clear project layout keeps raw data safe, makes every result rebuildable, and helps others find their way around."
+description: "You sketch a layout for the LTEE project on paper, generate one from the workshop template with Cookiecutter, and compare the two."
+sources:
+  - "**Adapted from:** *CBIO7501, 02 Project organization*, Aziz Khan. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://khanlab.bio/cbio7501-f26/pages/02-project-organization.html>"
+  - "**Adapted from:** *FAIR in (biological) practice: Working with files*, Tomasz Zieliński, Andrés Romanowski and contributors (The Carpentries Incubator). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://carpentries-incubator.github.io/fair-bio-practice/09-files-organization.html>"
+  - "Noble WS (2009). A quick guide to organizing computational biology projects. *PLoS Comput Biol* 5(7):e1000424. <https://doi.org/10.1371/journal.pcbi.1000424>"
+  - "Wilson G et al. (2017). Good enough practices in scientific computing. *PLoS Comput Biol* 13(6):e1005510. <https://doi.org/10.1371/journal.pcbi.1005510>"
+test:
+  needs: [01-why]
+  timeout: 1800
+---
+
+::: {.at-a-glance}
+- **Time:** 30 minutes. **Slides:** [HTML](../slides/02-organise.qmd) · [PDF](../slides/02-organise.pdf)
+- **Cheat sheet:** [Project organisation](../cheatsheets/project-organisation.qmd)
+:::
+
+## Learning outcomes
+
+After this part you can:
+
+1. **Separate** raw data, metadata, code and results, so that raw data is never edited and results can be deleted and rebuilt.
+2. **Create** a new project from a template with one command, without installing the template tool.
+
+## 1. Sketch first (8 minutes, on paper)
+
+You will analyse sequencing data of three *E. coli* samples. You do not need
+to know any genomics: treat the analysis as a given pipeline. The project
+needs:
+
+- six FASTQ files (two per sample), downloaded from figshare;
+- a reference genome, downloaded from NCBI;
+- a table describing the samples (generation, strain, file names);
+- a list of where each file came from, with checksums;
+- three scripts: download the data, call variants, summarise;
+- the software environment (Pixi files);
+- outputs: quality-control reports, alignments, variant calls, a summary table;
+- a README and a licence.
+
+Draw the folders you would create and put each item in one. Mark the files
+you would **never edit by hand**, and the files you could **delete and
+rebuild**. Compare with your neighbour (2 minutes): where did you disagree?
+
+## 2. Generate the project from the template
+
+A template creates the same well-thought-out layout every time. We use
+[Cookiecutter](https://cookiecutter.readthedocs.io/), run through `pixi exec`:
+Pixi downloads Cookiecutter into a temporary environment, runs it, and
+installs nothing on your system.
+
+```{.bash .norun}
+cd ~/obiwow-pixi
+pixi exec cookiecutter obiwow26-pixi-workshop/template
+```
+
+Cookiecutter asks six questions. Press **Enter** to keep the default in
+brackets; type your own name at question 4:
+
+```text
+  [1/6] Project name (a few words) (LTEE project):
+  [2/6] Folder name (lowercase, dashes) (ltee-project):
+  [3/6] One sentence: what does this project do? (Variant calling on three E. coli clones ...):
+  [4/6] Your name (Your Name): Rosalind Franklin
+  [5/6] Licence for the code in this project
+    1 - MIT
+    ...
+    Choose from [1/2/3/4/5] (1):
+  [6/6] Add the workshop's LTEE scripts and sample sheet? ...
+    1 - yes
+    2 - no
+    Choose from [1/2] (1):
+
+Created ltee-project/
+```
+
+::: {.callout-tip title="Same thing, without the questions"}
+Give the answers on the command line instead (use your own name):
+
+```{.bash .run}
+cd ~/obiwow-pixi
+pixi exec cookiecutter --no-input obiwow26-pixi-workshop/template author_name="Rosalind Franklin"
+```
+:::
+
+Look at what you got:
+
+```{.bash .run}
+cd ~/obiwow-pixi/ltee-project
+find . -type f | sort
+```
+
+```text
+./.gitignore
+./LICENSE
+./README.md
+./data/processed/README.md
+./data/raw/README.md
+./metadata/README.md
+./metadata/checksums.sha256
+./metadata/samples.tsv
+./metadata/sources.tsv
+./results/README.md
+./scripts/README.md
+./scripts/download_data.py
+./scripts/run_variant_calling.sh
+./scripts/summarise_variants.py
+```
+
+Cookiecutter itself is not installed:
+
+```{.bash .run}
+command -v cookiecutter || echo "cookiecutter is not installed: pixi exec ran it in a temporary environment"
+```
+
+## 3. Compare with your sketch (8 minutes)
+
+Open `README.md` (any text editor, or `cat README.md`). Its table says, for
+each folder, whether you edit it by hand and whether `pixi run all` rebuilds
+it. Compare with your sketch. The template follows three rules:
+
+1. **Raw data is read-only.** `data/raw/` holds files exactly as downloaded,
+   fetched by a script and checked against `metadata/checksums.sha256`. Never
+   edit them; fix problems in code.
+2. **Everything derived can be deleted and rebuilt.** `data/processed/` and
+   `results/` are made by code. They are not committed to Git (see
+   `.gitignore`).
+3. **Metadata is small, hand-written and committed.** Look at the sample sheet:
+
+```{.bash .run}
+cat metadata/samples.tsv
+```
+
+```text
+sample	strain	generation	population	mutator	cit	fastq_1	fastq_2
+SRR2589044	REL2181A	5000	Ara-3	None	unknown	data/raw/fastq/SRR2589044_1.trim.sub.fastq	data/raw/fastq/SRR2589044_2.trim.sub.fastq
+SRR2584863	REL7179B	15000	Ara-3	None	unknown	data/raw/fastq/SRR2584863_1.trim.sub.fastq	data/raw/fastq/SRR2584863_2.trim.sub.fastq
+SRR2584866	REL11365	50000	Ara-3	plus	plus	data/raw/fastq/SRR2584866_1.trim.sub.fastq	data/raw/fastq/SRR2584866_2.trim.sub.fastq
+```
+
+The variant-calling script loops over these rows, and all paths are relative
+to the project folder: the project works wherever it is copied.
+
+What is missing? The **software environment**. A folder layout says where
+files go, not which `samtools` made them. That is Part 3.
+
+::: {.checkpoint}
+Checkpoint: end of Part 2
+
+You have `~/obiwow-pixi/ltee-project/` with the files listed in step 2.
+Behind? Copy the checkpoint: see [Catch up](checkpoints.qmd#part-2).
+:::
+
+## Try it yourself (if you have time)
+
+Make a project for **your own** research with the same template, without the
+LTEE example. You will use it in Part 6:
+
+```{.bash .run}
+cd ~/obiwow-pixi
+pixi exec cookiecutter --no-input obiwow26-pixi-workshop/template project_name="My own project" include_ltee_example=no author_name="Rosalind Franklin"
+ls my-own-project my-own-project/scripts
+```
+
+Which folders would your real project need that the template does not have?
+(Common answers: `notebooks/`, `reports/`, `workflow/`. The full course's
+template has them: see *Further reading*.)
+
+## Troubleshooting
+
+| Problem | What to do |
+|---------|------------|
+| `Error: "ltee-project" directory already exists` | You ran the template twice. Rename the old folder (`mv ltee-project ltee-project-old`) and run it again. |
+| `ERROR: '...' is not a good folder name` | Use lowercase letters, digits and dashes, for example `ltee-project`. |
+| `obiwow26-pixi-workshop/template` not found | Run the command in `~/obiwow-pixi`, the folder that contains the workshop files. |
+| Cookiecutter waits for input | It is asking a question: press Enter to keep the default. |
+
+## Key points
+
+- Sketch the layout before you use a template, so you know why each folder exists.
+- Raw data is read-only, checked by checksums; derived data and results are rebuilt by code; metadata is small and committed.
+- Paths relative to the project folder make a project movable.
+- `pixi exec` runs a tool once, in a temporary environment, without installing it.
+
+## Further reading
+
+- Noble (2009), *A quick guide to organizing computational biology projects*: <https://doi.org/10.1371/journal.pcbi.1000424>
+- Wilson et al. (2017), *Good enough practices in scientific computing*: <https://doi.org/10.1371/journal.pcbi.1005510>
+- The full course's lesson on project organisation, with a larger template: <https://khanlab.bio/cbio7501-f26/pages/02-project-organization.html>

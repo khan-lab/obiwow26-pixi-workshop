@@ -1,0 +1,123 @@
+# Website of the workshop "Reproducible Genomics Research with Pixi"
+# (OBiWoW 2026). Built with `pixi run render`; deployed by
+# .github/workflows/site.yml to https://khanlab.bio/obiwow26-pixi-workshop/
+# (GitHub Pages of khan-lab/obiwow26-pixi-workshop; the khan-lab
+# organisation's Pages use the custom domain khanlab.bio).
+# Site template and theme adapted from https://github.com/khan-lab/cbio7501-f26.
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - pages/*.qmd
+    - slides/*.qmd
+    - cheatsheets/*.qmd
+    - 404.qmd
+  resources:
+    - /assets/fonts/
+
+website:
+  title: "Reproducible Genomics with Pixi"
+  description: "A 3-hour hands-on workshop at OBiWoW 2026: create, lock, share and rerun a genomics software environment with Pixi."
+  site-url: "https://khanlab.bio/obiwow26-pixi-workshop/"
+  repo-url: "https://github.com/khan-lab/obiwow26-pixi-workshop"
+  repo-actions: [source, issue]
+  open-graph: true
+  search: true
+  page-navigation: true
+  # LOGO PLACEHOLDER: the course repo has no logo file, so none is shown.
+  # Put the official MBZUAI logo in assets/images/ (do not redraw it), then
+  # uncomment the two lines below and the logo line in slides/_metadata.yml.
+  # logo: assets/images/LOGO-PLACEHOLDER.svg
+  # logo-alt: "MBZUAI logo"
+  navbar:
+    left:
+      - text: "Home"
+        href: index.qmd
+      - text: "Setup"
+        href: pages/00-setup.qmd
+      - text: "Tutorial"
+        menu:
+          - text: "1. Why environments matter"
+            href: pages/01-why.qmd
+          - text: "2. Organise a project"
+            href: pages/02-organise.qmd
+          - text: "3. Pixi core"
+            href: pages/03-pixi.qmd
+          - text: "4. One-command workflow"
+            href: pages/04-workflow.qmd
+          - text: "5. Prove it reproduces"
+            href: pages/05-reproduce.qmd
+          - text: "6. Your own projects and HPC"
+            href: pages/06-your-projects.qmd
+          - text: "---"
+          - text: "Catch up (checkpoints)"
+            href: pages/checkpoints.qmd
+      - text: "Slides"
+        href: pages/slides.qmd
+      - text: "Extras"
+        menu:
+          - text: "Bash 101"
+            href: pages/bash.qmd
+          - text: "The LTEE project"
+            href: pages/ltee-project.qmd
+          - text: "---"
+          - text: "Cheat sheet: Pixi"
+            href: cheatsheets/pixi.qmd
+          - text: "Cheat sheet: Bash"
+            href: cheatsheets/bash.qmd
+          - text: "Cheat sheet: Project organisation"
+            href: cheatsheets/project-organisation.qmd
+          - text: "All cheat sheets"
+            href: cheatsheets/index.qmd
+      - text: "Credits"
+        href: pages/credits.qmd
+    right:
+      - icon: github
+        href: "https://github.com/khan-lab/obiwow26-pixi-workshop"
+        aria-label: "GitHub repository"
+  sidebar:
+    id: tutorial
+    title: "Tutorial"
+    style: docked
+    contents:
+      - text: "1. Why environments matter"
+        href: pages/01-why.qmd
+      - text: "2. Organise a project"
+        href: pages/02-organise.qmd
+      - text: "3. Pixi core"
+        href: pages/03-pixi.qmd
+      - text: "4. One-command workflow"
+        href: pages/04-workflow.qmd
+      - text: "5. Prove it reproduces"
+        href: pages/05-reproduce.qmd
+      - text: "6. Your own projects and HPC"
+        href: pages/06-your-projects.qmd
+      - text: "Catch up (checkpoints)"
+        href: pages/checkpoints.qmd
+  page-footer:
+    left: "Text and slides [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), code [MIT](https://opensource.org/license/mit) · [Sources and credits](/pages/credits.qmd) · Full course: [The Art of Reproducible Research](https://khanlab.bio/cbio7501-f26/)"
+    right: "Built with [Quarto](https://quarto.org/) {{< version >}} and [Pixi](https://pixi.sh/) {{< pixi-version >}}"
+
+format:
+  html:
+    theme:
+      light: [assets/css/theme-light.scss, assets/css/styles.scss]
+      dark: [assets/css/theme-dark.scss, assets/css/styles.scss]
+    css: assets/css/fonts.css
+    respect-user-color-scheme: true
+    highlight-style: github
+    toc: true
+    toc-depth: 2
+    toc-location: right
+    code-copy: true
+    code-overflow: wrap
+    anchor-sections: true
+    link-external-newwindow: true
+    lang: en-GB
+
+filters:
+  - assets/filters/sources-slide.lua
+
+shortcodes:
+  - assets/shortcodes/pixi-version.lua

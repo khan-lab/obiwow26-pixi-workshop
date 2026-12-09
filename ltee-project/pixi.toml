@@ -1,0 +1,27 @@
+[workspace]
+authors = ["Aziz Khan"]
+channels = ["conda-forge", "bioconda"]
+description = "Variant calling on three E. coli clones from the Long-Term Evolution Experiment (LTEE)"
+name = "ltee-project"
+platforms = ["osx-arm64", "linux-64", "linux-aarch64", "osx-64"]
+version = "0.1.0"
+
+[dependencies]
+python = ">=3.15.2,<3.16"
+# Exact versions: without them the solver picked samtools 1.24 on linux-64
+# and 1.25 on macOS (arm64) on 2026-12-08. Same versions everywhere means
+# the same results on every computer.
+fastqc = "==0.13.0"
+multiqc = "==1.35"
+bwa = "==0.7.19"
+samtools = "==1.25"
+bcftools = "==1.25"
+
+[tasks]
+download = { cmd = "python scripts/download_data.py", description = "Download the reads and the reference genome; verify checksums" }
+qc = { cmd = "mkdir -p results/qc/fastqc && fastqc --quiet --outdir results/qc/fastqc data/raw/fastq/*.fastq && multiqc --force --outdir results/qc/multiqc results/qc/fastqc", depends-on = ["download"], description = "FastQC on each FASTQ file, then a MultiQC summary" }
+reference = { cmd = "mkdir -p data/processed/reference && gunzip -c data/raw/reference/ecoli_rel606.fasta.gz > data/processed/reference/ecoli_rel606.fasta && bwa index data/processed/reference/ecoli_rel606.fasta", depends-on = ["download"], description = "Decompress and index the REL606 reference genome" }
+variant-calling = { cmd = "bash scripts/run_variant_calling.sh", depends-on = ["reference"], description = "Align, call and filter variants for each sample" }
+summary = { cmd = "python scripts/summarise_variants.py", depends-on = ["variant-calling"], description = "Count variants per sample and fingerprint them (results/summary.tsv)" }
+all = { depends-on = ["qc", "summary"], description = "Run the whole analysis: download, QC, reference, variant calling, summary" }
+clean = { cmd = "rm -rf results/qc results/sam results/bam results/bcf results/vcf results/stats results/summary.tsv data/processed/reference", description = "Delete everything derived (raw data stays)" }

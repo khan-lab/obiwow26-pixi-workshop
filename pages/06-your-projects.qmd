@@ -1,0 +1,186 @@
+---
+title: "6. Your own projects and HPC"
+subtitle: "The same few commands set up Pixi for any project, on a laptop or on an HPC cluster."
+description: "You set up Pixi for one of your own projects, or convert a Conda `environment.yml`. For a cluster, you plan the install, the package cache and quota, and batch jobs with `pixi run --locked`."
+sources:
+  - "**Adapted from:** *CBIO7501, 05 Environments with Pixi* (Part C), Aziz Khan. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://khanlab.bio/cbio7501-f26/pages/05-pixi.html>"
+  - "**Adapted from:** *Reproducible Research course: Introduction to Pixi (course environments)*, Amrei Binzer-Panchal. [MIT](https://github.com/amrei-bp/Reproducible_Research/blob/main/LICENSE). <https://amrei-bp.github.io/Reproducible_Research/course_environments.html>"
+  - "Pixi documentation, *Installation on distributed clusters*: <https://pixi.prefix.dev/latest/advanced/distributed_clusters/>"
+test:
+  needs: [05-reproduce]
+  timeout: 1800
+---
+
+::: {.at-a-glance}
+- **Time:** 15 minutes. **Slides:** [HTML](../slides/06-your-projects.qmd) · [PDF](../slides/06-your-projects.pdf)
+- **Cheat sheets:** [Pixi](../cheatsheets/pixi.qmd), [Project organisation](../cheatsheets/project-organisation.qmd)
+:::
+
+## Learning outcomes
+
+After this part you can:
+
+1. **Set up** Pixi for one of your own projects, from scratch or from a Conda `environment.yml` (outcome 4 of the workshop).
+2. **Plan** how to use Pixi on an HPC cluster: installation, cache and quota, offline compute nodes, batch jobs.
+
+## 1. Your own project (5 minutes): the exit task
+
+Use the project you made in [Part 2](02-organise.qmd#try-it-yourself-if-you-have-time)
+(`my-own-project`), or make a new one with `pixi init my-own-project -c conda-forge -c bioconda`.
+Then add **your** tools, your laptop's and your cluster's platforms, and one
+task. Here with seqkit as a stand-in for your tools:
+
+```{.bash .run}
+cd ~/obiwow-pixi/my-own-project
+pixi init -c conda-forge -c bioconda
+pixi workspace platform add linux-64 osx-arm64
+pixi add seqkit
+pixi task add stats "seqkit stats data/raw/*.fastq" --description "Read statistics of the raw FASTQ files"
+pixi task list
+pixi list --explicit
+```
+
+```text
+Task   Description
+stats  Read statistics of the raw FASTQ files
+Name    Version  Build       Size       Kind   Source
+seqkit  2.14.0   h...        ...        conda  https://conda.anaconda.org/bioconda
+```
+
+Find your tools with `pixi search NAME` (Bioconda names R/Bioconductor
+packages `bioconductor-...`, for example `bioconductor-deseq2`; R itself is
+`r-base` on conda-forge).
+
+::: {.callout-important title="Exit task (workshop outcome 4)"}
+Show a helper (or write in the feedback form) the output of `pixi task list`
+and `pixi list --explicit` for **your** project, and the `PIXI_CACHE_DIR`
+you would use on your cluster (step 3).
+:::
+
+## 2. Already have a Conda environment?
+
+`pixi init --import` turns an `environment.yml` into a `pixi.toml`:
+
+```{.bash .run}
+mkdir -p ~/obiwow-pixi/from-conda
+cd ~/obiwow-pixi/from-conda
+printf 'name: my-old-env\nchannels:\n  - conda-forge\n  - bioconda\ndependencies:\n  - python=3.12\n  - seqkit\n' > environment.yml
+pixi init --import environment.yml
+cat pixi.toml
+```
+
+```toml
+[workspace]
+channels = ["conda-forge", "bioconda"]
+name = "my-old-env"
+platforms = ["osx-arm64"]
+version = "0.1.0"
+
+[tasks]
+
+[dependencies]
+python = "3.12.*"
+seqkit = "*"
+```
+
+`platforms` lists only your own laptop's platform; add the others with
+`pixi workspace platform add`. Then `pixi install` writes the lock file the
+Conda environment never had.
+More: [Switching from Conda](https://pixi.prefix.dev/latest/switching_from/conda/).
+
+## 3. Pixi on an HPC cluster
+
+Pixi needs no administrator rights, so it works on most clusters:
+
+- **Install in your home folder** with the same one-line installer as on
+  your laptop (`curl -fsSL https://pixi.sh/install.sh | sh`).
+- **Lock for the cluster's platform.** Clusters are almost always `linux-64`.
+  If your manifest lists it, the lock file already contains the exact Linux
+  packages: nothing is solved again on the cluster.
+- **Cache and quota.** Pixi keeps every downloaded package in one cache,
+  shared by all your projects (a package used by five projects is
+  downloaded once). It grows to several GB: this project alone downloads
+  472 MB and installs 1.5 GB. If your home quota is small, put the cache on
+  project storage, as an **absolute** path, *before* installing anything:
+
+    ```{.bash .norun}
+    # in ~/.bashrc on the cluster; ask your admins which file system to use
+    export PIXI_CACHE_DIR=/cluster/projects/<your-project>/pixi-cache
+    ```
+
+    Environments (`.pixi/` inside each project) also count towards the quota
+    of the file system the project is on: keep projects on project storage
+    too. `pixi clean` deletes a project's environments; `pixi clean cache`
+    empties the cache.
+- **Shared file systems.** On clusters with a distributed file system, Pixi's
+  documentation suggests keeping Pixi, its cache and the environments on
+  machine-local storage to spare the shared file system:
+  [Installation on distributed clusters](https://pixi.prefix.dev/latest/advanced/distributed_clusters/).
+  Sharing one cache between several *users* is not described in Pixi's
+  documentation (checked 2026-12-08): ask your admins before setting that up.
+- **Compute nodes without internet.** Run `pixi install --locked` on the login
+  node; jobs then find the environment installed and need no downloads.
+- **Batch jobs: use `pixi run`, not `pixi shell`.** For example, with Slurm:
+
+    ```{.bash .norun}
+    #!/bin/bash
+    #SBATCH --job-name=ltee
+    #SBATCH --time=00:30:00
+    #SBATCH --cpus-per-task=1
+    #SBATCH --mem=4G
+    cd ~/obiwow-pixi/ltee-project
+    pixi run --locked all
+    ```
+
+    `--locked` makes the job stop with an error, instead of changing the
+    environment, if someone edited `pixi.toml` without updating the lock file.
+- **Old clusters.** Packages need a minimum version of the system's C library
+  (`glibc`); `pixi info` shows the cluster's as `__glibc`. If installs fail on
+  an old cluster, declare its glibc on the platform
+  (`platforms = [{ subdir = "linux-64", glibc = "2.28" }]`, with your
+  cluster's version; see [System requirements](https://pixi.prefix.dev/latest/workspace/system_requirements/))
+  or ask your admins about a container.
+
+## 4. Next steps
+
+- **Version control:** keep `pixi.toml`, `pixi.lock`, code and metadata in Git;
+  a GitHub Action ([setup-pixi](https://pixi.prefix.dev/latest/integration/ci/github_actions/))
+  can rerun `pixi run all` on every push.
+- **Workflow managers:** for many samples, restarts and clusters, move the
+  steps to [Snakemake](https://snakemake.github.io/) or
+  [Nextflow](https://www.nextflow.io/) and keep Pixi for the software. Both
+  are on Bioconda, so `pixi add snakemake` works.
+- **Containers and offline copies:** for long-term archiving or machines
+  without internet, see [pixi-pack](https://pixi.prefix.dev/latest/deployment/pixi_pack/)
+  and [Pixi in containers](https://pixi.prefix.dev/latest/deployment/container/).
+- **The full course** these materials come from covers all of this, hands-on:
+  [The Art of Reproducible Research](https://khanlab.bio/cbio7501-f26/).
+
+## Resources
+
+- Pixi documentation: <https://pixi.prefix.dev/latest/>
+- The Carpentries Incubator, *Introduction to Pixi*: <https://carpentries-incubator.github.io/pixi-introduction/>
+- NBIS, *Tools for Reproducible Research*: <https://nbisweden.github.io/workshop-reproducible-research/>
+- Data Carpentry, *Wrangling Genomics* (the workflow): <https://datacarpentry.github.io/wrangling-genomics/>
+- Grüning B et al. (2018). Bioconda: sustainable and comprehensive software distribution for the life sciences. *Nat Methods* 15:475–476. <https://doi.org/10.1038/s41592-018-0046-7>
+
+## Feedback
+
+<!-- FEEDBACK PLACEHOLDER: add the OBiWoW feedback form link here when the organisers share it. -->
+Please fill in the OBiWoW feedback form (link from the organisers). Problems
+with the material, or ideas: [open an issue](https://github.com/khan-lab/obiwow26-pixi-workshop/issues).
+
+## Clean up
+
+When you are done, remove the workshop files and the data cache (keep Pixi
+if you want to use it):
+
+```{.bash .norun}
+rm -rf ~/obiwow-pixi ~/.cache/ltee-data
+```
+
+## Key points
+
+- `pixi init`, `pixi add`, `pixi task add`: the same three steps for any project; `pixi init --import` converts a Conda `environment.yml`.
+- List your laptop's and your cluster's platforms, so one lock file serves both.
+- On a cluster: install in your home folder, put the cache on project storage with an absolute `PIXI_CACHE_DIR`, install on the login node, use `pixi run --locked` in jobs.

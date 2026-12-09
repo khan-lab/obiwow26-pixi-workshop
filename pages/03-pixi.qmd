@@ -1,0 +1,370 @@
+---
+title: "3. Pixi core"
+subtitle: "Pixi installs the software a project needs and records the exact version of every package, so the same environment can be rebuilt on any computer."
+description: "Pixi is an open-source package manager that uses the Conda channels conda-forge and Bioconda. You install samtools and BWA, run them with `pixi run`, lock the environment for Linux and macOS, then delete it and rebuild it from `pixi.lock`."
+sources:
+  - "**Adapted from:** *CBIO7501, 05 Environments with Pixi*, Aziz Khan. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://khanlab.bio/cbio7501-f26/pages/05-pixi.html>"
+  - "**Adapted from:** *Introduction to Pixi*, Matthew Feickert and The Carpentries Incubator contributors. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://carpentries-incubator.github.io/pixi-introduction/>"
+  - "**Adapted from:** *Tools for Reproducible Research: Controlling your environment with Conda*, NBIS. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://nbisweden.github.io/workshop-reproducible-research/pages/conda.html>"
+  - "Pixi documentation: <https://pixi.prefix.dev/latest/>"
+test:
+  needs: [02-organise]
+  timeout: 3600
+---
+
+::: {.at-a-glance}
+- **Time:** 45 minutes. **Slides:** [HTML](../slides/03-pixi.qmd) · [PDF](../slides/03-pixi.pdf)
+- **Cheat sheet:** [Pixi](../cheatsheets/pixi.qmd)
+:::
+
+## Learning outcomes
+
+After this part you can:
+
+1. **Create** a Pixi workspace and **add** tools from conda-forge and Bioconda (outcome 1 of the workshop).
+2. **Explain** what the manifest records and what the lock file records, and **rebuild** an environment from the lock file (outcome 2).
+3. **Run** tools with `pixi run`, `pixi shell` and tasks.
+4. **Lock** an environment for several platforms, and **see** what changes in the lock file when a version changes.
+
+Checks you will pass: **3.1** (step 3) and **3.2** (step 6).
+
+## 1. Turn the project into a Pixi workspace
+
+::: {.panel-tabset group="os"}
+### Linux / macOS
+Work in your terminal.
+### Windows
+Work in the **Ubuntu (WSL2)** terminal. Native Windows cannot run the
+variant-calling tools: `bwa`, `samtools` and `bcftools` have no Windows build.
+:::
+
+```{.bash .run}
+cd ~/obiwow-pixi/ltee-project
+pixi init -c conda-forge -c bioconda
+cat pixi.toml
+```
+
+```toml
+[workspace]
+channels = ["conda-forge", "bioconda"]
+name = "ltee-project"
+platforms = ["osx-arm64"]
+version = "0.1.0"
+
+[tasks]
+
+[dependencies]
+```
+
+`pixi.toml` is the **manifest**: what you want. `channels` are where packages
+come from, in order of priority: [conda-forge](https://conda-forge.org/) for
+general software, [Bioconda](https://bioconda.github.io/) for bioinformatics.
+`platforms` lists the operating systems the environment must work on; Pixi
+filled in yours (`linux-64`, `linux-aarch64`, `osx-64` or `osx-arm64`). If
+Git knows your name, Pixi also adds an `authors` line.
+
+## 2. Add packages
+
+Python comes from conda-forge; samtools and BWA come from Bioconda:
+
+```{.bash .run}
+pixi add python
+pixi add samtools bwa
+cat pixi.toml
+ls -a
+```
+
+```text
+✔ Added python >=3.15.2,<3.16
+✔ Added samtools >=1.25,<2
+✔ Added bwa >=0.7.19,<0.8
+```
+
+Three things happened:
+
+- `pixi.toml` now lists the three packages with a **range** of versions
+  (`samtools >=1.25,<2` means any 1.x from 1.25). That is your intent.
+- `pixi.lock` appeared: the **lock file**. It lists the *exact* file (URL),
+  version, build and checksum of every package **and every dependency**.
+  Written by Pixi, never by hand.
+- `.pixi/envs/default/` holds the installed environment. You can delete it at
+  any time: the lock file rebuilds it.
+
+You asked for three packages. Count what you got, and see why:
+
+```{.bash .run}
+pixi list | wc -l
+pixi tree samtools | head -6
+grep -m 1 "samtools-1" pixi.lock
+```
+
+```text
+      32
+└── samtools 1.25
+    ├── htslib 1.25
+    │   ├── bzip2 1.0.8
+    │   ├── libcurl 8.23.0
+    │   │   ├── krb5 1.22.3
+    │   │   │   ├── libcxx 23.1.7
+      - conda: https://conda.anaconda.org/bioconda/osx-arm64/samtools-1.25-h36b3a25_0.conda
+```
+
+That is macOS (Apple silicon); on Linux the count is 38 and the tree shows
+other system libraries. Either way: each dependency has its own
+dependencies, and the lock file pins all of them.
+
+## 3. `pixi run` and `pixi shell`
+
+```{.bash .run}
+pixi run samtools --version | head -1
+command -v samtools || echo "samtools is not installed outside the project"
+```
+
+```text
+samtools 1.25
+samtools is not installed outside the project
+```
+
+`pixi run CMD` runs one command inside the project's environment and leaves
+it. samtools is installed in the project, not on your laptop.
+
+`pixi shell` starts a shell *inside* the environment until you type `exit`.
+Handy for trying things; `pixi run` is better in scripts, tasks and on
+clusters.
+
+```{.bash .norun}
+pixi shell
+samtools --version
+exit
+```
+
+::: {.callout-important title="Check 3.1 (workshop outcome 1)"}
+In **your** project, `pixi run samtools --version` prints a version, plain
+`samtools --version` does not (unless samtools was already installed on your
+laptop), and `pixi list samtools bwa python` shows the three tools you added.
+:::
+
+## 4. Tasks
+
+A **task** is a named command stored in `pixi.toml`, so nobody has to
+remember it. Make the download script a task and run it:
+
+```{.bash .run}
+pixi task add download "python scripts/download_data.py" --description "Download the reads and the reference genome; verify checksums"
+pixi run download
+pixi task list
+```
+
+```text
+✔ Added task `download`: python scripts/download_data.py, description = "Download the reads and the reference genome; verify checksums"
+✨ Pixi task (download): python scripts/download_data.py: (Download the reads and the reference genome; verify checksums)
+ltee_subset: 6 file(s) to fetch
+  using cached /home/you/.cache/ltee-data/sub.tar.gz (md5 matches the provider)
+rel606_reference: 1 file(s) to fetch
+  using cached /home/you/.cache/ltee-data/GCA_000017985.1_ASM1798v1_genomic.fna.gz (md5 matches the provider)
+OK: all 7 raw files present, sha256 verified, read-only
+```
+
+No download: the data came from the cache you filled during the
+preparation, and its checksums were checked. The task runs the Python *of
+the project* (`python` from `pixi.toml`), not whatever Python your laptop has.
+
+## 5. Several platforms
+
+Your lock file only covers *your* platform. A colleague on Linux (or a
+cluster) could not use it. Add the four platforms Bioconda builds for:
+
+```{.bash .run}
+pixi workspace platform add linux-64 linux-aarch64 osx-64 osx-arm64
+grep platforms pixi.toml
+```
+
+```text
+✔ Added linux-64
+✔ Added linux-aarch64
+✔ Added osx-64
+✔ Platform osx-arm64 is already present; nothing to do
+platforms = ["osx-arm64", "linux-64", "linux-aarch64", "osx-64"]
+```
+
+Pixi solved the environment for all four platforms and wrote each one into
+the lock file, without installing anything for them. Which samtools does each
+platform get? The lock file has one entry per platform:
+
+```{.bash .run}
+grep "^- conda: .*/samtools-" pixi.lock
+```
+
+```text
+- conda: https://conda.anaconda.org/bioconda/linux-64/samtools-1.25-h9dcdb79_0.conda
+- conda: https://conda.anaconda.org/bioconda/linux-aarch64/samtools-1.25-h391949c_0.conda
+- conda: https://conda.anaconda.org/bioconda/osx-64/samtools-1.25-he9a8aba_0.conda
+- conda: https://conda.anaconda.org/bioconda/osx-arm64/samtools-1.25-h36b3a25_0.conda
+```
+
+Four platforms, four builds (the part after the version differs), all 1.25
+today.
+
+The lock file is **per platform**: nothing forces the same version
+everywhere. When we built this workshop (2026-12-08), adding all the
+workflow tools at once gave samtools **1.24** on `linux-64` and `osx-64` but
+**1.25** on `osx-arm64` and `linux-aarch64`. A Mac user and a Linux user
+would have run different software from "the same" lock file. For the tools
+that make your results, write the exact version into the manifest:
+
+```{.bash .run}
+pixi add "samtools==1.25" "bwa==0.7.19"
+grep -A 4 "\[dependencies\]" pixi.toml
+```
+
+```toml
+[dependencies]
+python = ">=3.15.2,<3.16"
+samtools = "==1.25"
+bwa = "==0.7.19"
+```
+
+And Windows? Try it:
+
+```{.bash .expect-fail}
+pixi workspace platform add win-64
+```
+
+```text
+Error:   × failed to solve requirements of environment 'default' for platform 'win-64'
+  ├─▶   × failed to solve the environment
+  ╰─▶ Cannot solve the request because of: No candidates were found for samtools ==1.25.
+```
+
+Pixi tells you **now**, on your laptop, that samtools has no Windows build,
+instead of a Windows colleague finding out next month. The manifest is left
+unchanged. (Windows users: WSL2 is Linux, so `linux-64` covers it.)
+
+## 6. Break it: delete the environment
+
+The environment is disposable; the lock file is what matters. Delete the
+environment and rebuild it **from the lock file only**:
+
+```{.bash .run}
+rm -rf .pixi
+pixi install --locked
+pixi run samtools --version | head -1
+```
+
+```text
+✔ The default environment has been installed.
+samtools 1.25
+```
+
+`--locked` means: install exactly what `pixi.lock` says, and stop with an
+error if the lock file does not match the manifest. It is fast because the
+packages are still in Pixi's cache.
+
+::: {.callout-important title="Check 3.2 (workshop outcome 2)"}
+You deleted `.pixi/`, rebuilt it with `pixi install --locked`, and samtools
+works again with the same version. In Part 5 someone else rebuilds *your*
+lock file on *their* machine.
+:::
+
+## 7. Break it: change a version on purpose
+
+A reviewer asks you to rerun with samtools 1.21. Keep a copy of the lock
+file, change the version, and compare:
+
+```{.bash .run}
+cp pixi.lock pixi.lock.before
+pixi add "samtools==1.21"
+diff pixi.lock.before pixi.lock | grep -E "^[<>] - conda: .*/(samtools|htslib)-"
+pixi run samtools --version | head -1
+```
+
+```text
+< - conda: https://conda.anaconda.org/bioconda/linux-64/htslib-1.25-ha79157c_0.conda
+> - conda: https://conda.anaconda.org/bioconda/linux-64/htslib-1.24-ha79157c_0.conda
+< - conda: https://conda.anaconda.org/bioconda/linux-64/samtools-1.25-h9dcdb79_0.conda
+> - conda: https://conda.anaconda.org/bioconda/linux-64/samtools-1.21-h96c455f_1.tar.bz2
+...
+> - conda: https://conda.anaconda.org/bioconda/osx-arm64/htslib-1.21-hfcd771d_1.tar.bz2
+...
+samtools 1.21
+```
+
+One line in the manifest changed two packages on every platform: samtools
+pulled its library `htslib` along. Look closely: on 2026-12-08, samtools 1.21
+came with **htslib 1.24** on `linux-64` and `osx-64`, but **htslib 1.21** on
+`osx-arm64` and `linux-aarch64`. Only the lock file records that.
+
+Now put the *old* lock file back while the manifest still says 1.21, as if a
+colleague changed `pixi.toml` and forgot to commit the lock file:
+
+```{.bash .expect-fail}
+cp pixi.lock.before pixi.lock
+pixi install --locked
+```
+
+```text
+Error:   × lock file not up-to-date with the workspace
+```
+
+`--locked` refuses: manifest and lock file disagree. Without `--locked`, Pixi
+would quietly solve again and rewrite the lock file. Go back to 1.25 and tidy
+up:
+
+```{.bash .run}
+pixi add "samtools==1.25"
+rm pixi.lock.before
+pixi install --locked
+pixi run samtools --version | head -1
+```
+
+```text
+samtools 1.25
+```
+
+::: {.checkpoint}
+Checkpoint: end of Part 3
+
+`pixi.toml` has python, `samtools ==1.25`, `bwa ==0.7.19`, four platforms
+and a `download` task; `pixi install --locked` works. Behind? See
+[Catch up](checkpoints.qmd#part-3).
+:::
+
+## Try it yourself (if you have time)
+
+1. `pixi exec` runs a tool **without** adding it to the project. Get read
+   statistics with seqkit, then check whether `pixi.toml` changed:
+
+    ```{.bash .run}
+    pixi exec -c conda-forge -c bioconda seqkit stats data/raw/fastq/SRR2589044_1.trim.sub.fastq
+    grep seqkit pixi.toml || echo "seqkit is not part of the project"
+    ```
+
+    When is `pixi exec` the right choice, and when `pixi add`?
+
+2. Find out which versions of samtools exist: `pixi search -l 10 samtools`.
+
+::: {.callout-tip collapse="true" title="Answers"}
+1. `pixi exec` is for one-off looks (a quick statistic, a converter);
+   anything your results depend on belongs in `pixi.toml` with `pixi add`,
+   so it is locked and others get it too.
+2. `pixi search` lists the newest version and *Other Versions* for your
+   platform; add `-p linux-64` for another platform.
+:::
+
+## Troubleshooting
+
+| Problem | What to do |
+|---------|------------|
+| `pixi init`: `pixi.toml already exists` | You ran it twice; that is fine, carry on. |
+| `No candidates were found for samtools` | The platform list includes `win-64`, or a typo in the package name. `pixi workspace platform remove win-64`. |
+| `lock file not up-to-date with the workspace` | `pixi.toml` changed after `pixi.lock` was written. Run `pixi install` (without `--locked`) to update the lock file, then use `--locked` again. |
+| `the environment directory has moved` | You moved or renamed the project folder. Run `rm -rf .pixi` and the command again. |
+| `pixi shell` does nothing visible | It worked: you are in a new shell. `exit` leaves it. |
+
+## Key points
+
+- `pixi.toml` is what you ask for; `pixi.lock` is exactly what you got, for every platform. Keep both with your project.
+- `pixi run` runs a command in the project's environment; `pixi shell` opens one; tasks give commands a name.
+- `pixi install --locked` rebuilds exactly the lock file, or stops. `.pixi/` is disposable.
+- One manifest change can change several packages; the lock file shows which.
+- The lock file pins each platform separately: pin exact versions of the tools your results depend on.

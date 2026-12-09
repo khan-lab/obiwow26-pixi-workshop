@@ -1,0 +1,142 @@
+---
+title: "The LTEE example project"
+subtitle: "The workshop's example analysis counts the mutations that three *E. coli* clones accumulated over 50,000 generations of evolution in the laboratory."
+description: "The clones come from the Long-Term Evolution Experiment, running since 1988. This page covers the data (115 MB of reads), the five Pixi tasks of the pipeline and the expected results."
+sources:
+  - "**Adapted from:** *CBIO7501, The LTEE example project*, Aziz Khan. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://khanlab.bio/cbio7501-f26/pages/ltee-project.html>"
+  - "**Adapted from:** *Data Carpentry Wrangling Genomics: Background and metadata* and *Variant Calling Workflow*, Data Carpentry contributors. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://datacarpentry.github.io/wrangling-genomics/>"
+---
+
+The finished project is in the workshop repository, in
+[`ltee-project/`](https://github.com/khan-lab/obiwow26-pixi-workshop/tree/main/ltee-project).
+You build the same project yourself in Parts 2 to 4.
+
+## The question
+
+How many mutations did *Escherichia coli* accumulate over 50,000
+generations of the Long-Term Evolution Experiment
+([Tenaillon et al., 2016](https://doi.org/10.1038/nature18959))? The
+pipeline counts the variants of three clones of one population, sampled
+at 5,000, 15,000 and 50,000 generations. Whether the answer survives a
+stricter filter is the first *Try it yourself* of
+[Part 4](04-workflow.qmd#try-it-yourself-if-you-have-time).
+
+## The experiment
+
+In 1988 Richard Lenski started twelve populations of *E. coli* from the
+same ancestor and has propagated them ever since, freezing samples every
+500 generations: the **Long-Term Evolution Experiment** (LTEE). We use
+three clones of population **Ara-3**, sequenced by Tenaillon et al. (2016)
+and prepared for teaching by Data Carpentry. The sample sheet is
+`metadata/samples.tsv`:
+
+| Run | Clone | Generation | Notes |
+|-----|-------|-----------:|-------|
+| SRR2589044 | REL2181A | 5,000 | |
+| SRR2584863 | REL7179B | 15,000 | |
+| SRR2584866 | REL11365 | 50,000 | hypermutator (mutator `plus`); can use citrate (cit `plus`) |
+
+## The data
+
+| What | Source | Size |
+|------|--------|-----:|
+| Paired-end reads, trimmed and subsampled to 175,000 pairs per clone (6 FASTQ files) | Data Carpentry, figshare, `sub.tar.gz`, <https://doi.org/10.6084/m9.figshare.7726454> (CC0) | 115 MB download, 332 MB unpacked |
+| Reference genome: *E. coli* B str. REL606, one chromosome of 4,629,812 bp | NCBI, GenBank [CP000819.1](https://www.ncbi.nlm.nih.gov/nuccore/CP000819.1), assembly GCA_000017985.1 | 1.4 MB |
+
+`pixi run download` fetches both, checks them against the provider's MD5
+and against `metadata/checksums.sha256`, and makes them read-only
+(`scripts/download_data.py`). Where each file comes from is in
+`metadata/sources.tsv`.
+
+## The pipeline
+
+Each step is a Pixi task; `depends-on` puts them in order, and
+`pixi run all` runs them all:
+
+```{mermaid}
+%%| fig-cap: "The tasks of `ltee-project/pixi.toml` and what each one needs first."
+flowchart LR
+  download --> qc
+  download --> reference
+  reference --> vc[variant-calling]
+  vc --> summary
+  qc --> all
+  summary --> all
+```
+
+| Task | Tools | What it does | Output |
+|------|-------|--------------|--------|
+| `download` | Python | download, check checksums, make read-only | `data/raw/fastq/`, `data/raw/reference/` |
+| `qc` | FastQC, MultiQC | a quality report per FASTQ file, then one summary | `results/qc/fastqc/`, `results/qc/multiqc/multiqc_report.html` |
+| `reference` | gunzip, BWA | decompress the genome; `bwa index` | `data/processed/reference/` |
+| `variant-calling` | BWA, samtools, bcftools | for each sample in `metadata/samples.tsv`: `bwa mem`; `samtools view -S -b`, `sort`, `index`, `flagstat`; `bcftools mpileup -O b -f`; `bcftools call --ploidy 1 -m -v` (haploid, variants only); `vcfutils.pl varFilter`; `bcftools stats` | `results/sam/`, `results/bam/`, `results/bcf/`, `results/vcf/*_final_variants.vcf`, `results/stats/` |
+| `summary` | Python | variants per sample, and a checksum of the variant records | `results/summary.tsv` |
+
+: {tbl-colwidths="[14,16,46,24]"}
+
+The commands and options are those of the Data Carpentry *Wrangling
+Genomics* variant-calling episode, looked up in the lesson's source
+(commit `d965cc4`), without its trimming step (the reads are already
+trimmed), and with MultiQC added. The script is
+`scripts/run_variant_calling.sh`.
+
+## Expected results
+
+`results/summary.tsv`, the same on every computer that installs from the
+lock file:
+
+| Sample | Generation | Variants | `records_sha256` (first 16 characters) |
+|--------|-----------:|---------:|----------------------------------------|
+| SRR2589044 | 5,000 | 10 | `3f67529631b61c50` |
+| SRR2584863 | 15,000 | 25 | `f3a778c9e15a592f` |
+| SRR2584866 | 50,000 | 775 | `65fe8e835d163295` |
+
+The Data Carpentry lesson reports 10, 25 and **766**: same data and
+commands, older tool versions ([Part 1](01-why.qmd#the-same-command-one-year-apart)).
+`records_sha256` is a checksum of the variant lines only, without the VCF
+header, which contains dates and paths
+([Part 5](05-reproduce.qmd#why-compare-checksums-of-the-variants-not-of-the-files)).
+
+The whole run takes about 2 minutes on a laptop, after a one-time install
+of 123 packages (470 MB download, 1.5 GB on disk). Data and results take
+1.2 GB.
+
+## Run it
+
+```{.bash .norun}
+cd ~/obiwow-pixi/obiwow26-pixi-workshop/ltee-project
+pixi run all
+```
+
+This is the readiness check of the [setup page](00-setup.qmd#check-that-you-are-ready).
+`pixi run clean` deletes everything derived; the raw data stays.
+
+## The files
+
+```text
+ltee-project/
+├── README.md            what it is and how to run it
+├── LICENSE              MIT
+├── pixi.toml            the software you asked for, and the tasks
+├── pixi.lock            the exact software, for four platforms
+├── metadata/            samples.tsv, sources.tsv, checksums.sha256
+├── scripts/             download_data.py, run_variant_calling.sh, summarise_variants.py
+├── data/raw/            downloaded, read-only (not in Git)
+├── data/processed/      the indexed reference (not in Git)
+└── results/             everything the pipeline makes (not in Git)
+```
+
+## Going further
+
+The full course builds the same project further: a Quarto report that
+compares filter thresholds, Snakemake and Nextflow versions of the
+pipeline, a container image built from `pixi.lock`, and a release with a
+DOI. See [The LTEE example project](https://khanlab.bio/cbio7501-f26/pages/ltee-project.html)
+in *The Art of Reproducible Research*.
+
+## Citations
+
+- Tenaillon O, Barrick JE, Ribeck N, et al. (2016). Tempo and mode of genome evolution in a 50,000-generation experiment. *Nature* 536:165–170. <https://doi.org/10.1038/nature18959>
+- Data Carpentry, *Wrangling Genomics*: <https://datacarpentry.github.io/wrangling-genomics/>
+- Data Carpentry Genomics Curriculum Example Data, figshare: <https://doi.org/10.6084/m9.figshare.7726454>
+- *Escherichia coli* B str. REL606, complete genome, GenBank CP000819.1: <https://www.ncbi.nlm.nih.gov/nuccore/CP000819.1>

@@ -1,0 +1,125 @@
+---
+title: "Reproducible Genomics Research with Pixi"
+description: "A 3-hour hands-on workshop at the Oslo Bioinformatics Workshop Week 2026: create, lock, share and rerun a genomics software environment with Pixi."
+toc: false
+page-layout: full
+body-classes: home-page
+---
+
+<!-- Home page styles: "Home page" section of assets/css/styles.scss (from the
+CBIO7501 course site). -->
+
+::::::: {.home-hero .column-screen}
+:::::: {.home-hero-inner}
+:::: {.home-hero-copy}
+# Reproducible Genomics Research with Pixi {.unnumbered .unlisted}
+
+[Same software, same results, on any computer]{.home-tagline}
+
+[A 3-hour hands-on workshop. You build a genomics project whose software
+environment is locked, run a quality-control and variant-calling workflow
+with one command, and check that it gives the same results on another
+machine.]{.home-subtitle}
+
+[Setup](pages/00-setup.qmd){.btn .btn-primary}
+[Tutorial](pages/01-why.qmd){.btn .btn-outline-primary}
+::::
+
+:::: {.home-glance}
+::: {.event-fact}
+[When]{.event-fact-label} [Friday 11 December 2026, 09:00 to 12:00 (Oslo time)]{.event-fact-value}
+:::
+::: {.event-fact}
+[Where]{.event-fact-label} [[Oslo Bioinformatics Workshop Week 2026](https://www.mn.uio.no/bils/english/events/oslo-bioinfomatics-week/oslo-bioinformatics-workshop-week-2026/), University of Oslo]{.event-fact-value}
+:::
+::: {.event-fact}
+[Instructor]{.event-fact-label} [Aziz Khan (MBZUAI)]{.event-fact-value}
+:::
+::: {.event-fact}
+[Helper]{.event-fact-label} [Jaime Castro-Mondragon (Akershus universitetssykehus HF)]{.event-fact-value}
+:::
+::: {.event-fact}
+[You need]{.event-fact-label} [A laptop with [Pixi installed and the files prefetched](pages/00-setup.qmd), and basic command-line skills ([Bash 101](pages/bash.qmd)). No genomics, Pixi or Conda experience needed.]{.event-fact-value}
+:::
+::::
+::::::
+:::::::
+
+:::::: {.home .column-page}
+
+## About the workshop
+
+Reproducible computational research depends not only on code and data, but
+also on the software and its versions. Software updates can change results
+or break previously working analyses, even when the code and data remain
+unchanged.
+
+This hands-on workshop introduces [Pixi](https://pixi.sh), an open-source
+package manager that provides access to the same software ecosystem as Conda
+(conda-forge and Bioconda) while making computational environments easier to
+create, share and reproduce. Pixi records the exact versions of software and
+dependencies within the project, so an environment can be reliably recreated
+by collaborators, reviewers or the original researcher, even years later.
+
+Participants work with a subset of real data from the *E. coli* Long-Term
+Evolution Experiment (LTEE), which has tracked bacterial evolution in the
+laboratory since 1988. They create a project, install bioinformatics tools,
+and generate a reproducible software environment. They then run a complete
+quality-control and variant-calling workflow with a single command and
+verify that the analysis runs on a different machine.
+
+**Audience:** graduate students, postdocs, researchers, research engineers
+and core-facility staff. **Prerequisite:** basic command line (`cd`, `ls`,
+running a command). No prior genomics, Pixi or Conda needed: the genomics
+pipeline is given; the workshop is about making it reproducible.
+
+## Learning outcomes
+
+After this workshop you can:
+
+| # | Outcome | How you show it (not by copying) |
+|---|---------|----------------------------------|
+| 1 | Create a reproducible software environment and install bioinformatics tools using Pixi. | [Part 3](pages/03-pixi.qmd), check 3.1: in *your* project, `pixi run samtools --version` works and plain `samtools --version` does not; `pixi list` shows the tools you added. |
+| 2 | Lock and recreate an environment using a Pixi lock file on another machine. | [Part 3](pages/03-pixi.qmd), check 3.2: you delete `.pixi/` and rebuild it with `pixi install --locked`, and you get the error when the lock file is out of date. [Part 5](pages/05-reproduce.qmd): a neighbour (or a clean copy) installs *your* `pixi.lock`. |
+| 3 | Run a genomics quality-control and variant-calling workflow with a single command. | [Part 4](pages/04-workflow.qmd), check 4.1: after `pixi run clean`, `pixi run all` in your project rebuilds `results/summary.tsv`, and its checksums match the expected ones. |
+| 4 | Use Pixi to manage software environments for your own research projects, including on HPC clusters. | [Part 6](pages/06-your-projects.qmd), exit task: a `pixi.toml` for one of your own projects, with its tools and one task, and the cache setting you would use on your cluster. |
+
+## Agenda
+
+Friday 11 December 2026, Oslo time. Each part has a tutorial page and a short
+set of slides.
+
+::: {.agenda-table}
+| Time | Part | Tutorial | Slides |
+|------|------|----------|--------|
+| 09:00–09:15 | 1. Why environments matter; setup check | [Page](pages/01-why.qmd) | [HTML](slides/01-why.qmd) · [PDF](slides/01-why.pdf) |
+| 09:15–09:45 | 2. Organise a project with Cookiecutter | [Page](pages/02-organise.qmd) | [HTML](slides/02-organise.qmd) · [PDF](slides/02-organise.pdf) |
+| 09:45–10:30 | 3. Pixi core: init, add, lock, run, tasks, platforms; Break it | [Page](pages/03-pixi.qmd) | [HTML](slides/03-pixi.qmd) · [PDF](slides/03-pixi.pdf) |
+| 10:30–10:40 | Break | | |
+| 10:40–11:25 | 4. The QC and variant-calling workflow as Pixi tasks, one command | [Page](pages/04-workflow.qmd) | [HTML](slides/04-workflow.qmd) · [PDF](slides/04-workflow.pdf) |
+| 11:25–11:45 | 5. Prove it reproduces on another machine | [Page](pages/05-reproduce.qmd) | [HTML](slides/05-reproduce.qmd) · [PDF](slides/05-reproduce.pdf) |
+| 11:45–12:00 | 6. Your own projects, Pixi on HPC, resources, feedback | [Page](pages/06-your-projects.qmd) | [HTML](slides/06-your-projects.qmd) · [PDF](slides/06-your-projects.pdf) |
+:::
+
+Fell behind? Each part starts from a [checkpoint](pages/checkpoints.qmd) you
+can copy.
+
+## Materials and reuse
+
+- Extras: [Bash 101](pages/bash.qmd) (practise the command line),
+  [The LTEE project](pages/ltee-project.qmd) (the data and the pipeline), and
+  [cheat sheets](cheatsheets/index.qmd) for Pixi, Bash and project
+  organisation.
+- Source of this site, the example project and the template:
+  <https://github.com/khan-lab/obiwow26-pixi-workshop>.
+- The full course these materials come from, with lessons on Git, Quarto,
+  containers, Snakemake and Nextflow:
+  [The Art of Reproducible Research](https://khanlab.bio/cbio7501-f26/)
+  (CBIO7501, MBZUAI).
+- Data: Data Carpentry *E. coli* LTEE subset,
+  <https://doi.org/10.6084/m9.figshare.7726454> (CC0).
+- Text and slides [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+  code MIT. Adapted from Data Carpentry, The Carpentries Incubator and NBIS:
+  see [Sources and credits](pages/credits.qmd).
+
+::::::

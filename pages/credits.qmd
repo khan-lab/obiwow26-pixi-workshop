@@ -1,0 +1,171 @@
+---
+title: "Sources and credits"
+subtitle: "This workshop is built from open lessons, public data and open-source software, and you may reuse it."
+description: "This page lists each source with its version and licence, and says how to credit the workshop when you reuse it."
+toc-depth: 2
+---
+
+## Where this workshop comes from
+
+This 3-hour workshop is cut down from the course
+**[The Art of Reproducible Research](https://khanlab.bio/cbio7501-f26/)**
+(CBIO7501, MBZUAI, Fall 2026; repository
+<https://github.com/khan-lab/cbio7501-f26>), by the same author. The course
+covers much more: Git and GitHub, Quarto and Jupyter, containers, Snakemake
+and Nextflow, documentation and publishing. If this morning was useful, the
+course is the next step.
+
+How we reuse:
+
+- Material under CC BY 4.0, CC0, MIT or BSD licences is adapted, with
+  changes, and credited below. Pages say *Adapted from* in their front matter,
+  and each slide deck ends with a *Sources* slide.
+- Third-party images are not included; nothing is embedded from sources whose
+  licence we could not confirm.
+
+## 1. Adapted material
+
+### CBIO7501: The Art of Reproducible Research {#cbio7501}
+
+Aziz Khan. <https://khanlab.bio/cbio7501-f26/>, repository
+<https://github.com/khan-lab/cbio7501-f26>. Licence: text and slides
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), code MIT. Version
+used: commit `904a353` (2026-12-03).
+**Adapted from:** lessons 00 (setup), 01a (reproducibility: definitions
+and ladder), 02 (project organisation) and 05 (Pixi) and their slides, cut
+and edited for three hours; the extras *Bash 101* and *The LTEE example
+project*; the Pixi, Bash and Project-and-data cheat sheets (trimmed to this
+workshop); the site theme (colours changed to the MBZUAI Master Brand); the
+LTEE example project's scripts, sample sheet and checksums; the Cookiecutter
+template (trimmed); the tutorial test runner.
+
+### Data Carpentry: Wrangling Genomics {#dc-genomics}
+
+Data Carpentry contributors; lesson editors include Erin Becker, Fotis
+Psomopoulos, Taylor Reiter, Jason Williams and Josh Herr.
+<https://datacarpentry.github.io/wrangling-genomics/>, repository
+<https://github.com/datacarpentry/wrangling-genomics>.
+Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), © The
+Carpentries. Version used: commit `d965cc4` (2025-07-18).
+**Adapted from:** the variant-calling workflow and its tool options
+(episodes *Variant Calling Workflow* and *Automating a Variant Calling
+Workflow*, `run_variant_calling.sh`), and the sample information in
+`metadata/samples.tsv`. Changes: samples come from a sample sheet, paths are
+relative to the project, `samtools flagstat`, `bcftools stats` and MultiQC
+are added, and every step is a Pixi task.
+
+### The Carpentries Incubator: Introduction to Pixi {#pixi-intro}
+
+Matthew Feickert and contributors. <https://carpentries-incubator.github.io/pixi-introduction/>,
+repository <https://github.com/carpentries-incubator/pixi-introduction>.
+Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+(instructional material). Read through the CBIO7501 course; latest commit
+checked: `8c4235b` (2026-12-08).
+**Adapted from:** the order and framing of the Pixi core concepts (Part 3)
+and the setup steps.
+
+### NBIS: Tools for Reproducible Research {#nbis}
+
+National Bioinformatics Infrastructure Sweden (NBIS). Main authors John
+Sundh, Erik Fasterius, Leif Väremo, Rasmus Ågren, Verena Kutschera, Mahesh
+Binzer-Panchal, Roy Francis and other contributors.
+<https://nbisweden.github.io/workshop-reproducible-research/>, repository
+<https://github.com/NBISweden/workshop-reproducible-research>.
+Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Read
+through the CBIO7501 course; latest commit checked: `32a73a3` (2026-11-09).
+**Adapted from:** the pre-course setup and the motivation for controlling
+environments (Parts 1 and 3); the structure of the website workflow.
+
+### Amrei Binzer-Panchal: Reproducible Research course {#amrei}
+
+<https://amrei-bp.github.io/Reproducible_Research/>, repository
+<https://github.com/amrei-bp/Reproducible_Research>. Licence: MIT. Version
+used: commit `015364a` (2026-10-21).
+**Adapted from:** running Pixi projects through a cluster scheduler (Part 6).
+
+### The Carpentries Incubator: FAIR in (biological) practice {#fair-bio}
+
+Tomasz Zieliński, Andrés Romanowski and contributors.
+<https://carpentries-incubator.github.io/fair-bio-practice/>. Licence:
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Version used:
+commit `513e1d5` (2025-01-28).
+**Adapted from:** the sketch-first exercise on project organisation (Part 2).
+
+## 2. Data
+
+**LTEE sequencing reads (subset).** Tenaillon O, Barrick JE, Ribeck N,
+Deatherage DE, Blanchard JL, Dasgupta A, Wu GC, Wielgoss S, Cruveiller S,
+Médigue C, Schneider D, Lenski RE, Reiter T, Mizzi J, Psomopoulos F, Peek R,
+Williams J (2019). *Data Carpentry Genomics Curriculum Example Data.*
+figshare, dataset. <https://doi.org/10.6084/m9.figshare.7726454>.
+Licence: CC0. We use the file `sub.tar.gz` (file 14418248, 115,114,554
+bytes, md5 `e1294a9201359d4341856bcc735929d3`): trimmed and subsampled reads
+(175,000 pairs each) of SRR2589044, SRR2584863 and SRR2584866.
+
+**The experiment behind the data.** Tenaillon O, Barrick JE, Ribeck N, et al.
+(2016). Tempo and mode of genome evolution in a 50,000-generation experiment.
+*Nature* 536:165–170. <https://doi.org/10.1038/nature18959>. Runs in NCBI
+BioProject PRJNA295606.
+
+**Reference genome.** *Escherichia coli* B str. REL606, complete genome,
+GenBank CP000819.1, assembly GCA_000017985.1 (ASM1798v1), NCBI.
+<https://www.ncbi.nlm.nih.gov/nuccore/CP000819.1>. Jeong H, Barbe V, Lee CH,
+et al. (2009). Genome sequences of *Escherichia coli* B strains REL606 and
+BL21(DE3). *J Mol Biol* 394:644–652. <https://doi.org/10.1016/j.jmb.2009.09.052>.
+
+**The Long-Term Evolution Experiment.** Richard Lenski and colleagues,
+<https://lenski.mmg.msu.edu/ecoli/>.
+
+## 3. Software
+
+Exact versions are in the lock files: `ltee-project/pixi.lock` (the
+analysis) and `pixi.lock` (this website). The main tools:
+
+| Tool | Version | Citation or home page |
+|------|---------|-----------------------|
+| Pixi | 0.83.0 | <https://pixi.prefix.dev/> |
+| FastQC | 0.13.0 | Andrews S. <https://www.bioinformatics.babraham.ac.uk/projects/fastqc/> |
+| MultiQC | 1.35 | Ewels P et al. (2016) *Bioinformatics* 32:3047. <https://doi.org/10.1093/bioinformatics/btw354> |
+| BWA | 0.7.19 | Li H (2013) arXiv:1303.3997. <https://arxiv.org/abs/1303.3997> |
+| SAMtools, BCFtools | 1.25 | Danecek P et al. (2021) *GigaScience* 10:giab008. <https://doi.org/10.1093/gigascience/giab008> |
+| Python | 3.15.2 | <https://www.python.org/> |
+| Cookiecutter | 2.7.1 | <https://github.com/cookiecutter/cookiecutter> |
+| seqkit (exercises) | 2.14.0 | Shen W et al. (2016) *PLoS ONE* 11:e0163962. <https://doi.org/10.1371/journal.pone.0163962> |
+| Quarto (website) | 1.11.9 | <https://quarto.org/> |
+| DeckTape (slide PDFs) | 3.17.0 | <https://github.com/astefanutti/decktape> |
+| lychee (link check) | 0.24.2 | <https://github.com/lycheeverse/lychee> |
+| Bioconda | | Grüning B et al. (2018) *Nat Methods* 15:475. <https://doi.org/10.1038/s41592-018-0046-7> |
+| conda-forge | | conda-forge community (2015). <https://doi.org/10.5281/zenodo.4774216> |
+
+## 4. Fonts and images
+
+- **Fonts**, served from this site: [Inter](https://rsms.me/inter/) and
+  [JetBrains Mono](https://www.jetbrains.com/lp/mono/), both under the SIL
+  Open Font License 1.1 (`assets/fonts/`, with the licence texts).
+- **Images:** none from third parties. Colours follow the MBZUAI Master
+  Brand (navy `#164678`, sand `#E6C787`, dark navy `#0C2945`).
+
+## 5. Readings
+
+- National Academies of Sciences, Engineering, and Medicine (2019). *Reproducibility and Replicability in Science*. The National Academies Press. <https://doi.org/10.17226/25303>
+- Peng RD (2011). Reproducible research in computational science. *Science* 334:1226–1227. <https://doi.org/10.1126/science.1213847>
+- The Turing Way Community. *The Turing Way*: definitions of reproducible, replicable, robust and generalisable research (CC BY 4.0). <https://book.the-turing-way.org/reproducible-research/overview/overview-definitions>
+- Noble WS (2009). A quick guide to organizing computational biology projects. *PLoS Comput Biol* 5:e1000424. <https://doi.org/10.1371/journal.pcbi.1000424>
+- Wilson G, Bryan J, Cranston K, Kitzes J, Nederbragt L, Teal TK (2017). Good enough practices in scientific computing. *PLoS Comput Biol* 13:e1005510. <https://doi.org/10.1371/journal.pcbi.1005510>
+- Ziemann M, Poulain P, Bora A (2023). The five pillars of computational reproducibility: bioinformatics and beyond. *Brief Bioinform* 24:bbad375. <https://doi.org/10.1093/bib/bbad375>
+
+## 6. People
+
+Workshop author and instructor: Aziz Khan (MBZUAI). Helper: Jaime Castro-Mondragon (Akershus universitetssykehus HF). Thanks to the organisers
+of the Oslo Bioinformatics Workshop Week 2026 (BiLS Trainee Committee,
+University of Oslo), and to the authors of every lesson listed above.
+
+## 7. How to reuse this workshop
+
+Repository: <https://github.com/khan-lab/obiwow26-pixi-workshop>. Text and
+slides [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), code
+[MIT](https://opensource.org/license/mit); adapted parts keep the licence of
+their source, as listed above. Please credit "Reproducible Genomics Research
+with Pixi, Aziz Khan and contributors, OBiWoW 2026", link to the repository,
+and say what you changed. For the full course, see
+[The Art of Reproducible Research](https://khanlab.bio/cbio7501-f26/).

@@ -1,0 +1,90 @@
+---
+title: "Reproducible Genomics Research with Pixi"
+subtitle: "4. One-command workflow"
+sources:
+  - "Data Carpentry, *Wrangling Genomics*. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://datacarpentry.github.io/wrangling-genomics/>"
+  - "*CBIO7501, 05 Environments with Pixi*, Aziz Khan. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://khanlab.bio/cbio7501-f26/>"
+  - "Pixi documentation, *Tasks*: <https://pixi.prefix.dev/latest/workspace/advanced_tasks/>"
+  - "Tenaillon O et al. (2016). Tempo and mode of genome evolution in a 50,000-generation experiment. *Nature* 536:165–170. <https://doi.org/10.1038/nature18959>"
+---
+
+## The data
+
+*E. coli* from the Long-Term Evolution Experiment (since 1988), population Ara-3
+
+| Sample | Generation |
+|--------|-----------:|
+| SRR2589044 | 5,000 |
+| SRR2584863 | 15,000 |
+| SRR2584866 | 50,000 (hypermutator) |
+
+175,000 read pairs each, already trimmed. Reference: REL606 (GenBank CP000819.1).
+
+## The workflow, as given
+
+From Data Carpentry, *Wrangling Genomics*, with the lesson's options:
+
+```{mermaid}
+%%| eval: true
+%%| echo: false
+flowchart LR
+  download --> qc["qc<br/>FastQC, MultiQC"]
+  download --> reference["reference<br/>bwa index"]
+  reference --> vc["variant-calling<br/>bwa mem, samtools,<br/>bcftools mpileup / call,<br/>varFilter, stats"]
+  vc --> summary
+  qc --> all
+  summary --> all
+```
+
+Genomics is not the point today. **Reproducibility is.**
+
+## Each step is a task
+
+```toml
+[tasks]
+download = "python scripts/download_data.py"
+qc = { cmd = "... fastqc ... && multiqc ...", depends-on = ["download"] }
+reference = { cmd = "... bwa index ...", depends-on = ["download"] }
+variant-calling = { cmd = "bash scripts/run_variant_calling.sh", depends-on = ["reference"] }
+summary = { cmd = "python scripts/summarise_variants.py", depends-on = ["variant-calling"] }
+all = { depends-on = [{ task = "qc" }, { task = "summary" }] }
+```
+
+`depends-on`: Pixi runs every step after the steps it needs.
+
+## One command
+
+```bash
+pixi run clean
+pixi run all
+```
+
+```text
+sample       generation variants  records_sha256
+SRR2589044         5000       10  3f67529631b61c50
+SRR2584863        15000       25  f3a778c9e15a592f
+SRR2584866        50000      775  65fe8e835d163295
+```
+
+About 2 minutes on a laptop. Everything rebuilt from the raw data.
+
+## Check 4.1
+
+```bash
+diff results/summary.tsv \
+  ~/obiwow-pixi/obiwow26-pixi-workshop/tests/expected/summary.tsv \
+  && echo "PASS"
+```
+
+The checksums come from the variant calls: you only get them by running the
+workflow with the same software.
+
+## Task commands are not Bash
+
+Pixi's task shell runs on every OS: `&&`, `|`, `>`, `*.fastq` work.
+
+Loops and `if` do not: put them in a script, and let the task run the script.
+
+```toml
+variant-calling = "bash scripts/run_variant_calling.sh"
+```

@@ -1,0 +1,13 @@
+[workspace]
+channels = ["conda-forge", "bioconda"]
+name = "ltee-project"
+platforms = ["osx-arm64", "linux-64", "linux-aarch64", "osx-64"]
+version = "0.1.0"
+
+[tasks]
+download = { cmd = "python scripts/download_data.py", description = "Download the reads and the reference genome; verify checksums" }
+
+[dependencies]
+python = ">=3.15.2,<3.16"
+samtools = "==1.25"
+bwa = "==0.7.19"

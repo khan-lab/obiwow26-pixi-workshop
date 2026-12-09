@@ -1,0 +1,166 @@
+---
+title: "Reproducible Genomics Research with Pixi"
+subtitle: "1. Why environments matter"
+sources:
+  - "National Academies of Sciences, Engineering, and Medicine (2019). *Reproducibility and Replicability in Science*. <https://doi.org/10.17226/25303>"
+  - "*The Turing Way*: definitions of reproducible research, The Turing Way Community. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://book.the-turing-way.org/reproducible-research/overview/overview-definitions>"
+  - "Peng RD (2011). Reproducible research in computational science. *Science* 334:1226–1227. <https://doi.org/10.1126/science.1213847>"
+  - "*CBIO7501: The Art of Reproducible Research*, Aziz Khan. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://khanlab.bio/cbio7501-f26/>"
+  - "*Tools for Reproducible Research*, NBIS. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://nbisweden.github.io/workshop-reproducible-research/>"
+  - "*Introduction to Pixi*, Matthew Feickert and The Carpentries Incubator contributors. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://carpentries-incubator.github.io/pixi-introduction/>"
+  - "Data Carpentry, *Wrangling Genomics*. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://datacarpentry.github.io/wrangling-genomics/>"
+  - "Grüning B et al. (2018). Bioconda. *Nat Methods* 15:475–476. <https://doi.org/10.1038/s41592-018-0046-7>"
+---
+
+## This morning
+
+| Time | Part |
+|------|------|
+| 09:00 | 1. Why environments matter |
+| 09:15 | 2. Organise a project |
+| 09:45 | 3. Pixi core |
+| 10:30 | *Break* |
+| 10:40 | 4. One-command workflow |
+| 11:25 | 5. Prove it reproduces |
+| 11:45 | 6. Your own projects and HPC |
+
+Everything is on the website: **khanlab.bio/obiwow26-pixi-workshop**
+
+## Setup check
+
+```bash
+pixi --version
+cd ~/obiwow-pixi/obiwow26-pixi-workshop/ltee-project
+pixi run download
+```
+
+```text
+pixi 0.83.0
+OK: all 7 raw files present, sha256 verified, read-only
+```
+
+::: {.prompt}
+Not prepared? Start the *Prepare before the workshop* page now, and follow on
+a neighbour's screen while it downloads.
+:::
+
+## What "reproducible" means
+
+| | Same data | Different data |
+|-|-----------|----------------|
+| **Same analysis** | **Reproducible** | Replicable |
+| **Different analysis** | Robust | Generalisable |
+
+**Reproducible:** consistent results from the same data, steps, code and
+conditions of analysis (NASEM 2019).
+
+The minimum, and entirely in your hands. The first person to rerun your
+analysis is usually you, months later.
+
+## A ladder, not yes or no
+
+| Rung | A reader gets | |
+|-----:|---------------|---|
+| 0 | the paper | |
+| 1 | + code | |
+| 2 | + data | the example project starts here |
+| 3 | + a pinned environment (lock file) | **Part 3** |
+| 4 | + one command, raw data to results | **Part 4** |
+| 5 | + tests, automated reruns, archived release | full course |
+
+Part 5 proves rung 4 on another computer. (After Peng 2011.)
+
+## The same command, one year apart
+
+```bash
+# FastQC 0.12.1
+$ fastqc -o results/qc data/raw/fastq/*.fastq        # works
+
+# FastQC 0.13.0 (2026)
+$ fastqc -o results/qc data/raw/fastq/*.fastq
+fastqc: error: unrecognized arguments: -o
+```
+
+The script did not change. **The software did.**
+
+## Worse: nothing breaks, the result changes
+
+Sample SRR2584866, same reads, same commands:
+
+| Source | Variants |
+|--------|---------:|
+| Data Carpentry lesson | 766 |
+| bcftools 1.20 to 1.25 | 775 |
+
+Same data, same code, different result: **not reproducible**, and only the
+software changed. Which one is right? Without the versions, nobody can say.
+
+## A result depends on three things
+
+:::: {.columns}
+::: {.column width="33%"}
+::: {.key-box}
+**Code**
+
+scripts, commands, parameters
+:::
+:::
+::: {.column width="33%"}
+::: {.key-box}
+**Data**
+
+raw files, checked by checksums
+:::
+:::
+::: {.column width="33%"}
+::: {.key-box}
+**Software**
+
+every tool and library, at an exact version
+:::
+:::
+::::
+
+Today is about the third one.
+
+## Package, dependency, environment
+
+- **package**: a program or library, in a version (`samtools 1.25`)
+- **dependency**: what it needs (`htslib`, which needs `libcurl`, ...)
+- **environment**: one consistent set of packages for one project
+- **channel**: where packages come from: **conda-forge** (general), **Bioconda** (bioinformatics)
+
+Our project asks for **6** packages and gets **123**.
+
+## What you ask for, and what you get
+
+:::: {.columns}
+::: {.column width="45%"}
+**`pixi.toml`**, the manifest: written by you
+
+```toml
+[dependencies]
+samtools = "==1.25"
+bwa = "==0.7.19"
+```
+:::
+::: {.column width="55%"}
+**`pixi.lock`**, the lock file: written by Pixi
+
+```yaml
+- conda: https://conda.anaconda.org/
+    bioconda/linux-64/samtools-1.25-...
+- conda: .../htslib-1.25-...
+- ... every dependency, every platform
+```
+:::
+::::
+
+## Pixi
+
+- installs from conda-forge and Bioconda, like Conda and Mamba
+- **per project**: the project, not your laptop, decides the software
+- always writes a **lock file**, for several platforms at once
+- runs **tasks**: named commands, in the right order
+
+Documentation: <https://pixi.prefix.dev/latest/>

@@ -1,0 +1,21 @@
+---
+title: "Slides"
+subtitle: "Each of the six parts has a short slide deck, in HTML for the screen and as a PDF for printing."
+description: "The slides give the key points; the tutorial pages have every command and explanation."
+---
+
+| Part | Time | HTML | PDF |
+|------|------|------|-----|
+| 1. Why environments matter | 09:00–09:15 | [Slides](../slides/01-why.qmd) | [PDF](../slides/01-why.pdf) |
+| 2. Organise a project | 09:15–09:45 | [Slides](../slides/02-organise.qmd) | [PDF](../slides/02-organise.pdf) |
+| 3. Pixi core | 09:45–10:30 | [Slides](../slides/03-pixi.qmd) | [PDF](../slides/03-pixi.pdf) |
+| 4. One-command workflow | 10:40–11:25 | [Slides](../slides/04-workflow.qmd) | [PDF](../slides/04-workflow.pdf) |
+| 5. Prove it reproduces | 11:25–11:45 | [Slides](../slides/05-reproduce.qmd) | [PDF](../slides/05-reproduce.pdf) |
+| 6. Your own projects and HPC | 11:45–12:00 | [Slides](../slides/06-your-projects.qmd) | [PDF](../slides/06-your-projects.pdf) |
+
+In the HTML slides, press **F** for full screen, **S** for speaker view and
+**Esc** for an overview. The PDFs are made from the HTML slides with
+[DeckTape](https://github.com/astefanutti/decktape) (`pixi run slides-pdf`).
+
+Text and slides: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Sources are listed at the end of each deck and on [Sources and credits](credits.qmd).

@@ -1,0 +1,29 @@
+# Pixi environments (rebuilt from pixi.lock) and tool caches
+.pixi/*
+!.pixi/config.toml
+**/.pixi/*
+!**/.pixi/config.toml
+scripts/pdf/node_modules/
+
+# Rendered website (built by GitHub Actions)
+/_site/
+/.quarto/
+**/*.quarto_ipynb
+
+# Example project and checkpoints: downloaded data and results are rebuilt
+ltee-project/data/raw/fastq/
+ltee-project/data/raw/reference/
+ltee-project/data/processed/reference/
+ltee-project/results/*/
+ltee-project/results/summary.tsv
+checkpoints/**/data/raw/fastq/
+checkpoints/**/data/raw/reference/
+checkpoints/**/data/processed/reference/
+checkpoints/**/results/*/
+checkpoints/**/results/summary.tsv
+docs
+
+# Python and OS clutter
+__pycache__/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,30 @@
+# Shared settings for the slide decks in slides/ (adapted from the CBIO7501
+# course, lectures/_metadata.yml). PDFs: `pixi run slides-pdf`.
+format:
+  revealjs:
+    theme: [default, ../assets/css/slides.scss]
+    css: ../assets/css/fonts.css
+    highlight-style: github
+    code-line-numbers: false
+    width: 1280
+    height: 720
+    margin: 0.06
+    slide-number: true
+    progress: true
+    hash: true
+    transition: fade
+    transition-speed: fast
+    incremental: false
+    code-copy: true
+    footer: "Reproducible Genomics Research with Pixi · OBiWoW 2026 · CC BY 4.0"
+    link-external-newwindow: true
+    preview-links: false
+    lang: en-GB
+    # LOGO PLACEHOLDER: add the official MBZUAI logo file, then uncomment.
+    # logo: ../assets/images/LOGO-PLACEHOLDER.svg
+author: "Aziz Khan (MBZUAI)"
+date: "2026-12-11"
+date-format: "D MMMM YYYY"
+execute:
+  echo: true
+  eval: false

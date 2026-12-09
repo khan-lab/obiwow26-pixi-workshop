@@ -1,0 +1,9 @@
+{
+  "name": "slides-pdf",
+  "private": true,
+  "description": "Exports the RevealJS slides to PDF with DeckTape (run through `pixi run slides-pdf`).",
+  "license": "MIT",
+  "dependencies": {
+    "decktape": "3.17.0"
+  }
+}

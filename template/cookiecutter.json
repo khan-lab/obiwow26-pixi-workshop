@@ -1,0 +1,22 @@
+{
+  "project_name": "LTEE project",
+  "project_slug": "{{ cookiecutter.project_name.lower().replace(' ', '-').replace('_', '-') }}",
+  "short_description": "Variant calling on three E. coli clones from the Long-Term Evolution Experiment (LTEE)",
+  "author_name": "Your Name",
+  "license": ["MIT", "BSD-3-Clause", "Apache-2.0", "CC-BY-4.0", "Decide later"],
+  "include_ltee_example": ["yes", "no"],
+  "__year": "{% now 'utc', '%Y' %}",
+  "__prompts__": {
+    "project_name": "Project name (a few words)",
+    "project_slug": "Folder name (lowercase, dashes)",
+    "short_description": "One sentence: what does this project do?",
+    "author_name": "Your name",
+    "license": "Licence for the code in this project",
+    "include_ltee_example": "Add the workshop's LTEE scripts and sample sheet? (no = empty folders for your own project)"
+  },
+  "_copy_without_render": [
+    "scripts/*",
+    "metadata/*",
+    ".licenses/cc-by-4.0.txt"
+  ]
+}

@@ -1,0 +1,196 @@
+---
+title: "Prepare before the workshop"
+subtitle: "Install Pixi and download everything the workshop needs at home, before Friday 11 December, because classroom Wi-Fi is slow."
+description: "Pixi installs all the other software for you, without administrator rights. You then prefetch 470 MB of software and 115 MB of data, and run the example analysis once, in about 2 minutes."
+sources:
+  - "**Adapted from:** *CBIO7501, 00 Setup and pre-course*, Aziz Khan. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://khanlab.bio/cbio7501-f26/pages/00-setup.html>"
+  - "**Adapted from:** *Tools for Reproducible Research: Pre-course setup*, NBIS. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://nbisweden.github.io/workshop-reproducible-research/home_precourse.html>"
+  - "**Adapted from:** *Introduction to Pixi: Setup*, Matthew Feickert and The Carpentries Incubator contributors. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://carpentries-incubator.github.io/pixi-introduction/>"
+test:
+  needs: []
+  timeout: 3600
+---
+
+::: {.at-a-glance}
+- **Time:** 20 to 30 minutes, mostly waiting for downloads. Do it at home or in the office, **before Friday 11 December**: classroom Wi-Fi is slow.
+- **You need:** a laptop with macOS, Linux or Windows 10/11, 10 GB of free disk space, and an internet connection. No administrator rights needed (except to install WSL2 on Windows).
+- **You will have:** Pixi installed, the workshop files in `~/obiwow-pixi/`, and the software and data already downloaded, so the workshop does not depend on the Wi-Fi.
+- **New to the command line?** Practise with [Bash 101](bash.qmd) before Friday (60 to 90 minutes, at home).
+:::
+
+## Which setup is yours?
+
+| Your computer | What you do |
+|---------------|-------------|
+| macOS (Apple silicon or Intel) | Use the **Terminal** app. Follow the *Linux / macOS* tabs. |
+| Linux | Use your terminal. Follow the *Linux / macOS* tabs. |
+| Windows 10 or 11 | Install **WSL2** with Ubuntu (step 1), then work in the Ubuntu terminal and follow the *Linux / macOS* tabs. |
+
+Why WSL2 on Windows? Three tools of the workflow, `bwa`, `samtools` and
+`bcftools`, have **no Windows build** on conda-forge or Bioconda (checked
+2026-12-08 with `pixi search --platform win-64`: no packages found; FastQC
+and MultiQC do exist for Windows). Pixi itself works on Windows, but the
+variant-calling workflow cannot. WSL2 runs a real Linux on your laptop, so
+everything works there.
+
+## 1. Windows only: install WSL2
+
+::: {.panel-tabset group="os"}
+
+### Linux / macOS
+
+Nothing to do. Go to step 2.
+
+### Windows
+
+Open **PowerShell as Administrator** (right-click, *Run as administrator*) and run:
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+Restart when asked. Ubuntu then opens and asks for a Linux user name and
+password (they do not need to match your Windows ones). From now on, open
+**Ubuntu** from the Start menu whenever this workshop says "terminal", and
+follow the *Linux / macOS* instructions.
+
+Keep your workshop files inside Linux (`~/obiwow-pixi`), not under
+`/mnt/c/...`: it is much faster. Microsoft's guide:
+<https://learn.microsoft.com/windows/wsl/install>.
+
+:::
+
+## 2. Install Pixi
+
+::: {.panel-tabset group="os"}
+
+### Linux / macOS
+
+```{.bash .norun}
+curl -fsSL https://pixi.sh/install.sh | sh
+```
+
+No `curl`? Use `wget -qO- https://pixi.sh/install.sh | sh`. The installer
+puts `pixi` in `~/.pixi/bin` and adds that folder to your `PATH`. **Close the
+terminal and open a new one.**
+
+### Windows
+
+Install Pixi **inside Ubuntu (WSL2)** with the *Linux / macOS* command. A
+native Windows install is not needed for this workshop; if you want one
+anyway, run this in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm -useb https://pixi.sh/install.ps1 | iex"
+```
+
+:::
+
+Check it:
+
+```{.bash .run}
+pixi --version
+```
+
+```text
+pixi 0.83.0
+```
+
+A newer version is fine. Already have Pixi? Update it with `pixi self-update`.
+Installation options (Homebrew, a fixed version, no telemetry ping):
+<https://pixi.prefix.dev/latest/installation/>.
+
+## 3. Get the workshop files
+
+Make a folder for the workshop and download the workshop repository into it.
+You do not need Git installed: `pixi exec` fetches Git for this one command.
+
+```{.bash .run}
+mkdir -p ~/obiwow-pixi
+cd ~/obiwow-pixi
+pixi exec git clone https://github.com/khan-lab/obiwow26-pixi-workshop.git
+ls obiwow26-pixi-workshop
+```
+
+```text
+checkpoints  LICENSE  ltee-project  pages  pixi.lock  pixi.toml  README.md  slides  template  ...
+```
+
+The two folders you need are `template/` (Part 2) and `ltee-project/`, the
+finished example project.
+
+## 4. Prefetch the software and the data
+
+This is the important step. Go into the example project and run its
+download task:
+
+```{.bash .run}
+cd ~/obiwow-pixi/obiwow26-pixi-workshop/ltee-project
+pixi run download
+```
+
+The first time, this takes 5 to 15 minutes. Pixi installs the project's
+software from `pixi.lock` (123 packages, about 470 MB to download, 1.5 GB on
+disk), then the task downloads the reads (115 MB, figshare) and the reference
+genome (1.4 MB, NCBI) and checks their checksums. The last line must be:
+
+```text
+OK: all 7 raw files present, sha256 verified, read-only
+```
+
+Pixi keeps the packages in its cache, and the task keeps the downloaded data
+in `~/.cache/ltee-data`, so in the workshop nothing big is downloaded again.
+
+Two more small downloads, for Parts 2 and 3:
+
+```{.bash .run}
+pixi exec cookiecutter --version
+pixi exec -c conda-forge -c bioconda --spec "samtools==1.21" -- samtools --version | head -1
+```
+
+```text
+Cookiecutter 2.7.1 from ...
+samtools 1.21
+```
+
+## 5. Check that you are ready
+
+Run the whole example analysis once (about 2 minutes):
+
+```{.bash .run}
+cd ~/obiwow-pixi/obiwow26-pixi-workshop/ltee-project
+pixi run all
+```
+
+It ends with:
+
+```text
+sample       generation variants  records_sha256
+SRR2589044         5000       10  3f67529631b61c50
+SRR2584863        15000       25  f3a778c9e15a592f
+SRR2584866        50000      775  65fe8e835d163295
+written to results/summary.tsv
+```
+
+**If you see these numbers, you are ready.** If not, see *Troubleshooting*
+below, or come 15 minutes early on Friday and we will fix it together.
+
+## Troubleshooting
+
+| Problem | What to do |
+|---------|------------|
+| `pixi: command not found` | Open a new terminal. Still missing: run `export PATH="$HOME/.pixi/bin:$PATH"` and add that line to `~/.bashrc` or `~/.zshrc`. |
+| A download fails or times out | Run the same command again. Pixi and the download task keep what they already have. |
+| `ERROR ... md5 ... does not match` | The download was corrupted (or a proxy changed it). Delete `~/.cache/ltee-data` and run `pixi run download` again. |
+| WSL2: everything is very slow | Your files are under `/mnt/c/`. Work in your Linux home folder: `cd ~`. |
+| Not enough disk space | The whole workshop uses about 7 GB: the software once (1.5 GB; projects share it through Pixi's cache) and 1.2 GB of data and results for each copy of the project you run (up to four by Part 5). `pixi run clean` in a copy you are done with frees 0.9 GB; `pixi clean cache` frees Pixi's package cache if it is full of old packages. |
+| A company or university laptop blocks the installer | Pixi installs in your home folder and needs no administrator rights. If your IT blocks downloads from `pixi.sh` or `conda.anaconda.org`, ask them, or pair with a neighbour on Friday. |
+| `pixi run all` fails on native Windows | Expected: use the Ubuntu (WSL2) terminal. |
+
+## Remove everything afterwards
+
+The workshop leaves three things on your laptop: the folder `~/obiwow-pixi`,
+the data cache `~/.cache/ltee-data`, and Pixi with its package cache. Remove
+the first two with `rm -rf ~/obiwow-pixi ~/.cache/ltee-data`. Keep Pixi if you
+want to use it; to remove it, see
+<https://pixi.prefix.dev/latest/installation/#uninstall>.

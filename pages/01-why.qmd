@@ -1,0 +1,177 @@
+---
+title: "1. Why environments matter"
+subtitle: "An analysis depends on its code, its data and the exact software it runs with: change only the software, and the result can change."
+description: "You check that your laptop is ready and learn what *reproducible* means. Then you see a newer FastQC break a working script, and newer bcftools report 775 variants where the original lesson reports 766."
+sources:
+  - "**Adapted from:** *CBIO7501, 01a Reproducibility* (section 3), Aziz Khan. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://khanlab.bio/cbio7501-f26/pages/01a-reproducibility.html>"
+  - "*The Turing Way*: definitions of reproducible, replicable, robust and generalisable research, The Turing Way Community. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://book.the-turing-way.org/reproducible-research/overview/overview-definitions>"
+  - "National Academies of Sciences, Engineering, and Medicine (2019). *Reproducibility and Replicability in Science*. <https://doi.org/10.17226/25303>"
+  - "Peng RD (2011). Reproducible research in computational science. *Science* 334:1226–1227. <https://doi.org/10.1126/science.1213847>"
+  - "**Adapted from:** *CBIO7501, 05 Environments with Pixi* (section 1), Aziz Khan. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://khanlab.bio/cbio7501-f26/pages/05-pixi.html>"
+  - "**Adapted from:** *Tools for Reproducible Research: Controlling your environment with Conda*, NBIS. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://nbisweden.github.io/workshop-reproducible-research/pages/conda.html>"
+  - "Data Carpentry, *Wrangling Genomics*, episode *Automating a Variant Calling Workflow*. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://datacarpentry.github.io/wrangling-genomics/05-automation.html>"
+test:
+  needs: [00-setup]
+  timeout: 1800
+---
+
+::: {.at-a-glance}
+- **Time:** 15 minutes. **Slides:** [HTML](../slides/01-why.qmd) · [PDF](../slides/01-why.pdf)
+- **Cheat sheet:** [Pixi](../cheatsheets/pixi.qmd). New to the command line? [Bash 101](bash.qmd).
+:::
+
+## Learning outcomes
+
+After this part you can:
+
+1. **Distinguish** reproducible from replicable, and **say** which rungs of the reproducibility ladder this workshop adds.
+2. **Explain** why an analysis can give a different result, or stop working, when only the software changed.
+3. **Check** that Pixi works and that the workshop software and data are on your laptop.
+
+## 1. Setup check (5 minutes)
+
+Open a terminal (Windows: the **Ubuntu** app) and run:
+
+```{.bash .run}
+pixi --version
+cd ~/obiwow-pixi/obiwow26-pixi-workshop/ltee-project
+pixi run download
+```
+
+```text
+pixi 0.83.0
+✨ Pixi task (download): python scripts/download_data.py: (Download the reads and the reference genome; verify checksums)
+OK: all 7 raw files present, sha256 verified, read-only
+```
+
+This is the **test download**: it checks that the software is installed and
+that the data is present and unchanged (it compares checksums). It takes a
+few seconds if you prepared; the first time it takes minutes.
+
+::: {.callout-warning title="Not prepared?"}
+Start the [preparation](00-setup.qmd) now, steps 2 to 4, and follow along on
+a neighbour's screen while it downloads. Tell a helper if the download is
+very slow.
+:::
+
+## 2. What "reproducible" means (3 minutes)
+
+Reproducible and replicable are often mixed up. The US National Academies
+(NASEM 2019) define them like this:
+
+- **Reproducibility:** obtaining consistent results using the same input
+  data, computational steps, methods, code and conditions of analysis.
+- **Replicability:** obtaining consistent results across studies aimed at
+  answering the same scientific question, each of which has obtained its own
+  data.
+
+[The Turing Way](https://book.the-turing-way.org/reproducible-research/overview/overview-definitions)
+asks what changes, data or analysis:
+
+| | Same data | Different data |
+|-|-----------|----------------|
+| **Same analysis** | **Reproducible**: rerun the code on the data | **Replicable**: same method, new samples |
+| **Different analysis** | **Robust**: other reasonable pipelines agree | **Generalisable**: holds beyond the original setting |
+
+Reproducibility is the minimum. If a result cannot be reproduced from its own
+data and code, a failed replication cannot be interpreted: was the biology
+different, or the analysis? It is also the part that is entirely in your
+hands. And the first person who needs to rerun an analysis is usually its
+author, months later, on a new laptop or a cluster.
+
+It is not yes or no. Peng (2011) described a spectrum; as a ladder:
+
+| Rung | What a reader gets | What they can check |
+|------|--------------------|---------------------|
+| 0 | the paper and its figures | nothing beyond the text |
+| 1 | + code | the logic, by reading |
+| 2 | + data, or accessions to it | the numbers, if they can rebuild the software |
+| **3** | **+ a pinned environment (a lock file)** | **the numbers, on their own computer** |
+| **4** | **+ one command that reruns everything from raw data** | **the whole analysis, in an afternoon** |
+| 5 | + tests, automated reruns, an archived release with a DOI | that it still works, years later |
+
+The example project starts at rung 2: scripts and data. This morning takes it
+to rung 4: Part 3 locks the environment (rung 3), Part 4 adds the one command
+(rung 4), and Part 5 checks it on another computer. Rung 5 is in the
+[full course](https://khanlab.bio/cbio7501-f26/).
+
+## 3. The same command, one year apart
+
+FastQC checks the quality of sequencing reads. Version 0.12.1 has an option
+`-o` for the output folder. Version 0.13.0, released in 2026, dropped it.
+`pixi exec` runs a program in a temporary environment, so you can compare
+both versions without installing anything:
+
+```{.bash .run}
+pixi exec -c conda-forge -c bioconda --spec "fastqc==0.12.1" -- fastqc --help | grep -e "--outdir"
+pixi exec -c conda-forge -c bioconda --spec "fastqc==0.13.0" -- fastqc --help | grep -e "--outdir"
+```
+
+```text
+    -o --outdir     Create all output files in the specified output directory.
+  --outdir OUTDIR       Create all output files in the specified output
+```
+
+A script with `fastqc -o results/ ...` worked with 0.12.1 and now stops with
+`fastqc: error: unrecognized arguments: -o`. The script did not change. The
+software did. (The first command downloads FastQC 0.12.1, about 12 MB. On
+slow Wi-Fi, watch the instructor's screen instead.)
+
+Breaking is the friendly case: you notice. The other case is a result that
+changes quietly. The Data Carpentry lesson that our workflow comes from
+reports **766** variants for sample SRR2584866. With the same data and the
+same commands, bcftools 1.20 to 1.25 give **775**. Nothing failed. Same
+data, same code, a different result: by the definition above, the published
+number is not reproducible, and the only thing that changed is the software.
+Without a record of the versions, nobody can say which number is "right", or
+why they differ.
+
+## 4. Words for the rest of the morning
+
+| Word | Meaning | Example |
+|------|---------|---------|
+| **package** | a program or library, in a given version | `samtools 1.25` |
+| **dependency** | what a package needs to run (which needs more) | samtools needs `htslib`, which needs `libcurl`, ... |
+| **environment** | one consistent set of packages for one project | the 123 packages of `ltee-project` |
+| **channel** | an online collection of packages | `conda-forge` (general), `bioconda` (bioinformatics) |
+| **manifest** | the packages you *ask for*, written by you | `pixi.toml` |
+| **lock file** | the exact packages you *got*, for every platform, written by Pixi | `pixi.lock` |
+| **platform** | an operating system and processor type | `linux-64`, `osx-arm64` |
+
+Pixi uses the same packages as Conda and Mamba (conda-forge and Bioconda),
+but always writes a lock file and works per project: the project, not your
+laptop, decides which software it runs with.
+
+## Try it yourself (2 minutes)
+
+Look at the example project you prefetched. You asked for six packages; how
+many did you get?
+
+```{.bash .run}
+cd ~/obiwow-pixi/obiwow26-pixi-workshop/ltee-project
+cat pixi.toml
+pixi list | wc -l
+```
+
+::: {.callout-tip collapse="true" title="Answer"}
+`[dependencies]` in `pixi.toml` lists six packages (python, fastqc, multiqc,
+bwa, samtools, bcftools). `pixi list` shows about 120 (the count includes a
+few header lines): every dependency, and its dependencies, each at an exact
+version. All of them are recorded in `pixi.lock`.
+:::
+
+## Troubleshooting
+
+| Problem | What to do |
+|---------|------------|
+| `pixi: command not found` | Open a new terminal; or `export PATH="$HOME/.pixi/bin:$PATH"`. |
+| `cd: no such file or directory: .../ltee-project` | You have not downloaded the workshop files: [preparation, step 3](00-setup.qmd#get-the-workshop-files). |
+| `pixi run download` downloads for minutes | You did not prepare, or prepared in another folder. Let it run; follow on a neighbour's screen. |
+| `FAILED ... checksum differs` | A raw file changed or the download broke. Run `pixi run download` again: it replaces wrong files. |
+
+## Key points
+
+- Reproducible: same data, same code, same result. It is the minimum, and fully in your hands. This morning takes the example project from rung 2 to rung 4 of the ladder.
+- Results depend on code, data **and** software versions. Updates can break an analysis or quietly change its results.
+- An environment is a set of packages and all their dependencies. It must be recorded exactly to be rebuilt.
+- Pixi installs from conda-forge and Bioconda, per project, and records every version in a lock file.

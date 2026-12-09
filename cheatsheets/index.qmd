@@ -1,0 +1,18 @@
+---
+title: "Cheat sheets"
+subtitle: "Three short summaries of the commands used in the workshop: Pixi, Bash and project organisation."
+toc: false
+---
+
+Each sheet collects what the workshop uses, grouped by task, and links back
+to the part that teaches it. Print one, or save it as a PDF from your
+browser, to keep it at hand. Adapted from the cheat sheets of the full
+course, [The Art of Reproducible Research](https://khanlab.bio/cbio7501-f26/cheatsheets/).
+
+| Cheat sheet | Used in | Official reference |
+|-------------|---------|--------------------|
+| [Pixi](pixi.qmd) | Parts 1, 3 to 6 | Pixi command reference; Conda cheat sheet |
+| [Bash](bash.qmd) | everywhere; practise with [Bash 101](../pages/bash.qmd) | GNU Bash manual |
+| [Project organisation](project-organisation.qmd) | Parts 2 and 5 | Cookiecutter usage guide |
+
+: {tbl-colwidths="[28,36,36]"}

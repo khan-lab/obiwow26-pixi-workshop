@@ -1,0 +1,78 @@
+---
+title: "Reproducible Genomics Research with Pixi"
+subtitle: "6. Your own projects and HPC"
+sources:
+  - "*CBIO7501, 05 Environments with Pixi*, Aziz Khan. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://khanlab.bio/cbio7501-f26/>"
+  - "*Reproducible Research course*, Amrei Binzer-Panchal. [MIT](https://github.com/amrei-bp/Reproducible_Research/blob/main/LICENSE). <https://amrei-bp.github.io/Reproducible_Research/>"
+  - "Pixi documentation, *Installation on distributed clusters*: <https://pixi.prefix.dev/latest/advanced/distributed_clusters/>"
+  - "Pixi documentation, *Environment variables*: <https://pixi.prefix.dev/latest/reference/environment_variables/>"
+---
+
+## Any project, three steps
+
+```bash
+pixi init -c conda-forge -c bioconda
+pixi workspace platform add linux-64 osx-arm64    # laptop and cluster
+pixi add seqkit                                   # your tools
+pixi task add stats "seqkit stats data/raw/*.fastq"
+```
+
+Find tools: `pixi search NAME`. R: `r-base`; Bioconductor: `bioconductor-...`
+
+## Already have Conda?
+
+```bash
+pixi init --import environment.yml
+pixi install
+```
+
+Same packages, now with a lock file.
+
+## Pixi on an HPC cluster
+
+- **Install** in your home folder: same installer, no admin rights
+- **Lock** for `linux-64`: nothing is solved again on the cluster
+- **Cache and quota:** one cache for all your projects, several GB:
+
+```bash
+export PIXI_CACHE_DIR=/cluster/projects/<project>/pixi-cache   # absolute path
+```
+
+- **Offline compute nodes:** `pixi install --locked` on the login node
+- **Shared file systems:** see the docs page *Installation on distributed clusters*
+
+## In a batch job
+
+```bash
+#!/bin/bash
+#SBATCH --job-name=ltee
+#SBATCH --time=00:30:00
+#SBATCH --mem=4G
+cd ~/obiwow-pixi/ltee-project
+pixi run --locked all
+```
+
+`pixi run`, not `pixi shell`. `--locked`: stop, do not change the environment.
+
+## Exit task
+
+::: {.prompt}
+For **one of your own projects**: `pixi init`, add your tools and platforms,
+one task. Show `pixi task list` and `pixi list --explicit`, and say which
+`PIXI_CACHE_DIR` you would use on your cluster.
+:::
+
+## Next steps
+
+- **Git and GitHub**, with a GitHub Action that reruns `pixi run all` (setup-pixi)
+- **Workflow managers** for many samples and clusters: Snakemake, Nextflow
+- **Containers and offline copies**: pixi-pack, Pixi in Docker
+- The full course: **[The Art of Reproducible Research](https://khanlab.bio/cbio7501-f26/)**
+
+## Thank you
+
+- Website: **khanlab.bio/obiwow26-pixi-workshop**
+- Code: **github.com/khan-lab/obiwow26-pixi-workshop**
+- Feedback: the OBiWoW form, and GitHub issues
+
+Text and slides CC BY 4.0, code MIT.

@@ -1,0 +1,53 @@
+---
+title: "Catch up: checkpoints"
+subtitle: "If you fall behind, copy the finished project of the previous part and carry on from there."
+description: "There is a checkpoint for the end of Parts 2, 3 and 4. Each set of commands moves your own project aside, so nothing is lost, and copies the checkpoint into its place."
+test:
+  needs: [00-setup]
+  timeout: 1800
+---
+
+The checkpoints are in `checkpoints/` in the workshop repository. They were
+made by running this site's commands from scratch, and
+`pixi run test-pipeline` checks that each one installs from its lock file.
+
+Run the commands in `~/obiwow-pixi`, the folder that contains
+`obiwow26-pixi-workshop/`.
+
+## Part 2 {#part-2}
+
+Start Part 3 with the project as the template made it:
+
+```{.bash .run}
+cd ~/obiwow-pixi
+[ -d ltee-project ] && mv ltee-project ltee-project-before-part3
+cp -R obiwow26-pixi-workshop/checkpoints/part2/ltee-project ltee-project
+cd ltee-project
+```
+
+## Part 3 {#part-3}
+
+Start Part 4 with Python, samtools and BWA locked for four platforms, and a
+`download` task:
+
+```{.bash .run}
+cd ~/obiwow-pixi
+[ -d ltee-project ] && mv ltee-project ltee-project-before-part4
+cp -R obiwow26-pixi-workshop/checkpoints/part3/ltee-project ltee-project
+cd ltee-project
+pixi install --locked
+pixi run download
+```
+
+## Part 4 {#part-4}
+
+Start Part 5 with the finished workflow:
+
+```{.bash .run}
+cd ~/obiwow-pixi
+[ -d ltee-project ] && mv ltee-project ltee-project-before-part5
+cp -R obiwow26-pixi-workshop/checkpoints/part4/ltee-project ltee-project
+cd ltee-project
+pixi install --locked
+pixi run all
+```

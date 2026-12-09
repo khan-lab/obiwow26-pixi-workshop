@@ -1,0 +1,242 @@
+---
+title: "5. Prove it reproduces"
+subtitle: "An analysis is reproducible when someone else can rebuild it from its recipe and get the same result."
+description: "The recipe is `pixi.toml`, `pixi.lock`, the scripts and the metadata: about 60 KB. You rebuild it in a fresh folder and on a neighbour's laptop, and compare checksums of the variants."
+sources:
+  - "**Adapted from:** *CBIO7501, 05 Environments with Pixi* (step 12, Did it reproduce?), Aziz Khan. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://khanlab.bio/cbio7501-f26/pages/05-pixi.html>"
+  - "Pixi documentation, *Lock file*: <https://pixi.prefix.dev/latest/workspace/lockfile/>"
+test:
+  needs: [04-workflow]
+  timeout: 3600
+---
+
+::: {.at-a-glance}
+- **Time:** 20 minutes. **Slides:** [HTML](../slides/05-reproduce.qmd) · [PDF](../slides/05-reproduce.pdf)
+- **Cheat sheet:** [Pixi](../cheatsheets/pixi.qmd)
+:::
+
+## Learning outcomes
+
+After this part you can:
+
+1. **Recreate** an environment from a lock file in a new place and **show** that it gives the same results (outcome 2 of the workshop).
+2. **Compare** results between runs with checksums of the content, not of the files.
+3. **Name** what a lock file does not pin.
+
+## 1. The recipe: what you share
+
+Someone who wants to rerun your analysis needs the **recipe**, not your
+environment, data or results: the manifest, the lock file, the scripts and
+the metadata. Pack exactly that:
+
+```{.bash .run}
+cd ~/obiwow-pixi/ltee-project
+tar -czf ~/obiwow-pixi/ltee-project-recipe.tar.gz README.md pixi.toml pixi.lock scripts metadata
+ls -lh ~/obiwow-pixi/ltee-project-recipe.tar.gz
+```
+
+```text
+-rw-r--r--  1 you  staff    59K  ... /Users/you/obiwow-pixi/ltee-project-recipe.tar.gz
+```
+
+About 60 kilobytes (most of it is `pixi.lock`). The 1.5 GB environment and the 1.2 GB of data and results
+are rebuilt from it. (With Git, this is what a `git clone` gives: the
+template's `.gitignore` keeps `.pixi/`, data and results out.)
+
+## 2. Rebuild in a fresh folder
+
+A fresh folder is the closest thing to a new machine on your laptop:
+
+```{.bash .run}
+mkdir -p ~/obiwow-pixi/fresh-copy
+tar -xzf ~/obiwow-pixi/ltee-project-recipe.tar.gz -C ~/obiwow-pixi/fresh-copy
+cd ~/obiwow-pixi/fresh-copy
+ls
+pixi install --locked
+pixi run all
+```
+
+Then compare with your own run:
+
+```{.bash .run}
+diff results/summary.tsv ~/obiwow-pixi/ltee-project/results/summary.tsv && echo "PASS: identical variants"
+```
+
+```text
+PASS: identical variants
+```
+
+## 3. Rebuild on your neighbour's laptop (10 minutes, in pairs)
+
+Give your neighbour your recipe file, `~/obiwow-pixi/ltee-project-recipe.tar.gz`
+(USB stick, AirDrop, a shared folder, a chat message or e-mail: it is small).
+Your neighbour runs, on **their** laptop:
+
+```{.bash .norun}
+mkdir -p ~/obiwow-pixi/from-neighbour
+tar -xzf ~/Downloads/ltee-project-recipe.tar.gz -C ~/obiwow-pixi/from-neighbour
+cd ~/obiwow-pixi/from-neighbour
+pixi install --locked
+pixi run all
+```
+
+Read the first 16 characters of each `records_sha256` to each other, or paste
+`results/summary.tsv` into the shared notes. Same checksums: the same
+variants, on a different machine, from the recipe alone. Different operating
+systems (macOS and Linux/WSL2) make the test stronger.
+
+::: {.callout-important title="Check 5 (workshop outcome 2)"}
+Someone else's computer (or a fresh folder) rebuilt **your** lock file with
+`pixi install --locked`, ran `pixi run all`, and got the same `records_sha256`
+values as you.
+:::
+
+No neighbour, or no way to pass a file? Do the same with a fresh clone of the
+workshop's finished project:
+
+```{.bash .run}
+cd ~/obiwow-pixi
+pixi exec git clone https://github.com/khan-lab/obiwow26-pixi-workshop.git fresh-clone
+cd fresh-clone/ltee-project
+pixi install --locked
+pixi run all
+diff results/summary.tsv ~/obiwow-pixi/ltee-project/results/summary.tsv && echo "PASS: identical variants"
+```
+
+::: {.callout-note title="Same tools, not the same lock file"}
+Your `pixi.lock` and the workshop's are not identical, and that is expected.
+While we built this workshop, conda-forge published `humanfriendly` 10.1 (a
+MultiQC dependency) on 8 December 2026: the same commands one day apart
+locked 10.1 instead of 10.0. The tools you pinned are the same, so the
+results are too. Each lock file always rebuilds its own environment exactly.
+:::
+
+## 4. Break it: your neighbour's platform is missing
+
+In Part 3 you added four platforms. What if you had not? Simulate it in the
+fresh copy by removing every platform your laptop can run:
+
+::: {.panel-tabset group="os"}
+### macOS
+```{.bash .run .only-macos}
+cd ~/obiwow-pixi/fresh-copy
+pixi workspace platform remove osx-arm64 osx-64 linux-aarch64
+rm -rf .pixi
+```
+### Linux and WSL2
+```{.bash .run .only-linux}
+cd ~/obiwow-pixi/fresh-copy
+pixi workspace platform remove linux-64 linux-aarch64 osx-64
+rm -rf .pixi
+```
+:::
+
+```{.bash .expect-fail}
+cd ~/obiwow-pixi/fresh-copy
+pixi install --locked
+```
+
+```text
+Error: unsupported-platform
+
+  × cannot install environment 'default'
+  ╰─▶ The workspace does not support 'osx-arm64' on this machine.
+      ...
+      Add it with 'pixi workspace platform add osx-arm64'.
+```
+
+(On Linux it names `linux-64` or `linux-aarch64`.) This is what your
+neighbour would see if your lock file only covered your own laptop. The fix is the line Pixi suggests, run by the project's owner,
+who then shares the new lock file. Put the platforms back:
+
+```{.bash .run}
+cd ~/obiwow-pixi/fresh-copy
+pixi workspace platform add linux-64 linux-aarch64 osx-64 osx-arm64
+pixi install --locked
+```
+
+(On an Apple silicon Mac that still lists `osx-64`, Pixi falls back to the
+Intel build through Rosetta, with a warning: it runs, but slower.)
+
+## 5. Why compare checksums of the variants, not of the files?
+
+Compare the final VCF files of the two runs directly:
+
+::: {.panel-tabset group="os"}
+### macOS
+```{.bash .run .only-macos}
+cd ~/obiwow-pixi
+shasum -a 256 fresh-copy/results/vcf/SRR2584866_final_variants.vcf ltee-project/results/vcf/SRR2584866_final_variants.vcf
+```
+### Linux and WSL2
+```{.bash .run .only-linux}
+cd ~/obiwow-pixi
+sha256sum fresh-copy/results/vcf/SRR2584866_final_variants.vcf ltee-project/results/vcf/SRR2584866_final_variants.vcf
+```
+:::
+
+The two checksums differ, although `summary.tsv` says the variants are
+identical. The header says why:
+
+```{.bash .run}
+grep "^##bcftools_callCommand" ~/obiwow-pixi/fresh-copy/results/vcf/SRR2584866_final_variants.vcf
+```
+
+```text
+##bcftools_callCommand=call --ploidy 1 -m -v -o results/bcf/SRR2584866_variants.vcf results/bcf/SRR2584866_raw.bcf; Date=Tue Dec  8 23:07:47 2026
+```
+
+Tools write the date (and sometimes paths) into their output. That is why
+`scripts/summarise_variants.py` checksums only the variant records: the lines
+that are the result.
+
+## 6. What the lock file does not pin
+
+::: {.callout-note}
+- **The operating system and hardware.** Packages rely on the system's C
+  library and kernel (`pixi info` lists them as *virtual packages*, such as
+  `__glibc`). A very old cluster can be too old for new packages.
+- **The data.** That is what `metadata/checksums.sha256` is for.
+- **The channels.** A package can be removed from a channel. For long-term
+  archiving, also keep a container image (see the full course's
+  [containers lesson](https://khanlab.bio/cbio7501-f26/pages/08-containers.html)).
+- **Randomness and threads.** The same software with another seed or number
+  of threads can give different results. This workflow uses the tools'
+  defaults (one thread), as in the Data Carpentry lesson.
+:::
+
+## Instructor demo: a different operating system
+
+The instructor runs the project in a brand-new Ubuntu 24.04 container that
+installs Pixi with the official installer and gets only the files of a
+`git clone`:
+
+```{.bash .norun}
+cd ~/obiwow-pixi/obiwow26-pixi-workshop
+bash tests/test_in_container.sh linux/amd64
+```
+
+Results on 2026-12-08, all with identical `records_sha256`:
+
+| Machine | Platform | `pixi run all` |
+|---------|----------|----------------|
+| MacBook (Apple M4 Max), macOS 26 | `osx-arm64` | 2 min 11 s (with download) |
+| Ubuntu 24.04 container | `linux-aarch64` | 1 min 55 s (with Pixi install and download) |
+| Ubuntu 24.04 container, emulated | `linux-64` | 2 min 50 s (with Pixi install and download) |
+
+## Troubleshooting
+
+| Problem | What to do |
+|---------|------------|
+| `The workspace does not support '...' on this machine` | The recipe's lock file lacks your platform. The owner runs `pixi workspace platform add <yours>` and shares the new `pixi.lock`. |
+| `lock file not up-to-date with the workspace` | `pixi.toml` was edited after `pixi.lock`; the owner runs `pixi install` and shares both files again. |
+| Different `records_sha256` | Compare `pixi list samtools bcftools bwa` on both laptops. Different versions mean the manifest did not pin them (Part 3, step 5). |
+| `tar: ... Cannot open` | Check the path of the recipe file: `ls ~/Downloads/*.tar.gz`. |
+| `pixi run all` downloads 115 MB | That laptop has no data cache yet. It works, just slowly on classroom Wi-Fi. |
+
+## Key points
+
+- Share the recipe (`pixi.toml`, `pixi.lock`, code, metadata), not the environment: it is small and rebuilds everything.
+- `pixi install --locked` on another machine gives the same packages, if the lock file covers that machine's platform.
+- Compare results by content: checksums of whole files often differ because of dates and paths in headers.
+- A lock file pins packages, not the operating system, the data, the channels or randomness.

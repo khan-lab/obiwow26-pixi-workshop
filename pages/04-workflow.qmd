@@ -1,0 +1,258 @@
+---
+title: "4. One-command workflow"
+subtitle: "Written as Pixi tasks, the whole analysis, from raw reads to a table of variants, runs with one command."
+description: "A task is a named command in `pixi.toml` that can depend on other tasks. You add FastQC, MultiQC and bcftools, write one task per step, and check that `pixi run all` gives 10, 25 and 775 variants."
+sources:
+  - "**Adapted from:** Data Carpentry, *Wrangling Genomics*, episodes *Variant Calling Workflow* and *Automating a Variant Calling Workflow*. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://datacarpentry.github.io/wrangling-genomics/>"
+  - "**Adapted from:** *CBIO7501, 05 Environments with Pixi* (Part B), Aziz Khan. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://khanlab.bio/cbio7501-f26/pages/05-pixi.html>"
+  - "Pixi documentation, *Tasks*: <https://pixi.prefix.dev/latest/workspace/advanced_tasks/>"
+test:
+  needs: [03-pixi]
+  timeout: 3600
+---
+
+::: {.at-a-glance}
+- **Time:** 45 minutes. **Slides:** [HTML](../slides/04-workflow.qmd) · [PDF](../slides/04-workflow.pdf)
+- **Cheat sheet:** [Pixi](../cheatsheets/pixi.qmd). About the data and the pipeline: [The LTEE project](ltee-project.qmd).
+:::
+
+## Learning outcomes
+
+After this part you can:
+
+1. **Define** tasks with dependencies, so that one command runs a whole analysis in the right order (outcome 3 of the workshop).
+2. **Rebuild** every result from the raw data, and **check** that you got the expected results.
+
+Check you will pass: **4.1** (step 6).
+
+## The workflow
+
+Genomics is not the point today: the steps and their options are those of the
+Data Carpentry lesson [*Wrangling Genomics*](https://datacarpentry.github.io/wrangling-genomics/),
+taken as given. The reads were trimmed before they were shared, so there is
+no trimming step.
+
+| Step (task) | Tools | Output |
+|-------------|-------|--------|
+| `download` | Python | `data/raw/`: 6 FASTQ files, reference genome (checked, read-only) |
+| `qc` | FastQC on each FASTQ file, then MultiQC | `results/qc/multiqc/multiqc_report.html` |
+| `reference` | gunzip, `bwa index` | `data/processed/reference/` |
+| `variant-calling` | `bwa mem`; `samtools view`, `sort`, `index`, `flagstat`; `bcftools mpileup`, `bcftools call --ploidy 1 -m -v` (haploid, variants only); `vcfutils.pl varFilter`; `bcftools stats` | `results/vcf/*_final_variants.vcf`, `results/stats/` |
+| `summary` | Python | `results/summary.tsv`: variants per sample and a checksum of them |
+
+## 1. Add the remaining tools
+
+Exact versions, for the reason you saw in Part 3:
+
+```{.bash .run}
+cd ~/obiwow-pixi/ltee-project
+pixi add "fastqc==0.13.0" "multiqc==1.35" "bcftools==1.25"
+grep -oE "(linux|osx)-[a-z0-9]+/(samtools|bcftools|htslib)-[0-9.]+" pixi.lock | sort -u
+```
+
+```text
+linux-64/bcftools-1.25
+linux-64/htslib-1.25
+linux-64/samtools-1.25
+linux-aarch64/bcftools-1.25
+...
+osx-arm64/samtools-1.25
+```
+
+Every platform now has samtools 1.25, bcftools 1.25 and htslib 1.25.
+
+## 2. Quality control
+
+One task runs FastQC on every FASTQ file and summarises with MultiQC. It
+**depends on** `download`, so the data is always present and checked first:
+
+```{.bash .run}
+pixi task add qc "mkdir -p results/qc/fastqc && fastqc --quiet --outdir results/qc/fastqc data/raw/fastq/*.fastq && multiqc --force --outdir results/qc/multiqc results/qc/fastqc" --depends-on download --description "FastQC on each FASTQ file, then a MultiQC summary"
+pixi run qc
+```
+
+```text
+✨ Pixi task (download): python scripts/download_data.py: ...
+OK: all 7 raw files present, sha256 verified, read-only
+
+✨ Pixi task (qc): mkdir -p results/qc/fastqc && fastqc ...
+...
+     multiqc | MultiQC complete
+```
+
+Open the report:
+
+::: {.panel-tabset group="os"}
+### macOS
+```{.bash .norun}
+open results/qc/multiqc/multiqc_report.html
+```
+### Linux
+```{.bash .norun}
+xdg-open results/qc/multiqc/multiqc_report.html
+```
+### Windows (WSL2)
+```{.bash .norun}
+explorer.exe "$(wslpath -w results/qc/multiqc/multiqc_report.html)"
+```
+:::
+
+The reads were trimmed before they were shared, so the report is clean:
+a property of this teaching data, not of raw sequencing data.
+
+::: {.callout-note title="Task commands run in Pixi's own shell"}
+Tasks run in a small cross-platform shell built into Pixi. It understands
+`&&`, `|`, `>` and wildcards like `*.fastq`, but not Bash loops or `if`.
+Anything longer goes in a script that the task runs, as in step 4.
+:::
+
+## 3. The reference genome
+
+```{.bash .run}
+pixi task add reference "mkdir -p data/processed/reference && gunzip -c data/raw/reference/ecoli_rel606.fasta.gz > data/processed/reference/ecoli_rel606.fasta && bwa index data/processed/reference/ecoli_rel606.fasta" --depends-on download --description "Decompress and index the REL606 reference genome"
+```
+
+The raw file stays untouched (`gunzip -c` writes a copy); the decompressed,
+indexed genome is derived data, so it goes to `data/processed/`.
+
+## 4. Variant calling
+
+Have a quick look at the script the template gave you:
+
+```{.bash .run}
+sed -n '/bwa mem/,/bcftools stats/p' scripts/run_variant_calling.sh
+```
+
+```{.bash .norun}
+    bwa mem "$genome" "$fq1" "$fq2" > "$sam"
+    samtools view -S -b "$sam" > "$bam"
+    samtools sort -o "$sorted_bam" "$bam"
+    samtools index "$sorted_bam"
+    samtools flagstat "$sorted_bam" > "results/stats/${sample}.flagstat.txt"
+    bcftools mpileup -O b -o "$raw_bcf" -f "$genome" "$sorted_bam"
+    bcftools call --ploidy 1 -m -v -o "$variants" "$raw_bcf"
+    vcfutils.pl varFilter "$variants" > "$final_variants"
+    bcftools stats "$final_variants" > "results/stats/${sample}.bcftools-stats.txt"
+```
+
+These are the lesson's commands and options, in a loop over the rows of
+`metadata/samples.tsv`. Make it a task that depends on `reference`, and add
+the summary:
+
+```{.bash .run}
+pixi task add variant-calling "bash scripts/run_variant_calling.sh" --depends-on reference --description "Align, call and filter variants for each sample"
+pixi task add summary "python scripts/summarise_variants.py" --depends-on variant-calling --description "Count variants per sample and fingerprint them (results/summary.tsv)"
+```
+
+## 5. One command for everything
+
+`all` has no command of its own: it depends on the two ends of the workflow.
+`clean` deletes everything derived, so you can prove that `all` rebuilds it:
+
+```{.bash .run}
+pixi task alias all qc summary --description "Run the whole analysis: download, QC, reference, variant calling, summary"
+pixi task add clean "rm -rf results/qc results/sam results/bam results/bcf results/vcf results/stats results/summary.tsv data/processed/reference" --description "Delete everything derived (raw data stays)"
+pixi task list
+```
+
+```text
+Task             Description
+all              Run the whole analysis: download, QC, reference, variant calling, summary
+clean            Delete everything derived (raw data stays)
+download         Download the reads and the reference genome; verify checksums
+qc               FastQC on each FASTQ file, then a MultiQC summary
+reference        Decompress and index the REL606 reference genome
+summary          Count variants per sample and fingerprint them (results/summary.tsv)
+variant-calling  Align, call and filter variants for each sample
+```
+
+## 6. Run it
+
+```{.bash .run}
+pixi run clean
+pixi run all
+```
+
+About 2 minutes. Pixi runs `download`, then `qc`, `reference`,
+`variant-calling` and `summary`, each after the tasks it depends on. It ends
+with:
+
+```text
+sample       generation variants  records_sha256
+SRR2589044         5000       10  3f67529631b61c50
+SRR2584863        15000       25  f3a778c9e15a592f
+SRR2584866        50000      775  65fe8e835d163295
+written to results/summary.tsv
+```
+
+::: {.callout-important title="Check 4.1 (workshop outcome 3)"}
+Compare your summary with the expected one (no output means identical):
+
+```{.bash .run}
+diff results/summary.tsv ~/obiwow-pixi/obiwow26-pixi-workshop/tests/expected/summary.tsv && echo "PASS: same variants as expected"
+```
+
+The checksum column is computed from the variant calls themselves: you only
+get these values by running the workflow with the same software.
+:::
+
+The MultiQC report, the alignments (`results/bam/`), the variant calls
+(`results/vcf/`) and the statistics (`results/stats/`) are all there, all
+rebuilt from the raw data.
+
+::: {.checkpoint}
+Checkpoint: end of Part 4
+
+`pixi run all` prints the table above. Behind? See
+[Catch up](checkpoints.qmd#part-4): the finished project is
+`~/obiwow-pixi/obiwow26-pixi-workshop/ltee-project/`.
+:::
+
+## Try it yourself (if you have time)
+
+1. **Parameters change results.** The final filter keeps variants with a read
+   depth of at least 2 (the default of `vcfutils.pl varFilter`). How many
+   variants does SRR2584866 have with `-d 10`?
+
+    ```{.bash .run}
+    pixi run vcfutils.pl varFilter -d 10 results/bcf/SRR2584866_variants.vcf | grep -vc "^#"
+    ```
+
+2. **Packages must fit together.** Try the samtools downgrade from Part 3
+   again, now that bcftools is in the project. Why does it fail?
+
+    ```{.bash .expect-fail}
+    pixi add "samtools==1.21"
+    ```
+
+3. Run only one step: `pixi run summary`. Which tasks run first?
+
+::: {.callout-tip collapse="true" title="Answers"}
+1. 415 (instead of 775). A parameter is part of the method: it belongs in
+   the code (here, the script), not in someone's memory.
+2. samtools 1.21 needs an older htslib (1.21 or 1.24, depending on the
+   platform), bcftools 1.25 needs htslib 1.25:
+   no environment satisfies both, so Pixi refuses and leaves `pixi.toml` and
+   `pixi.lock` unchanged.
+3. `download`, `reference` and `variant-calling`: every task runs after the
+   tasks it depends on.
+:::
+
+## Troubleshooting
+
+| Problem | What to do |
+|---------|------------|
+| `unknown task 'all'` | Check the spelling with `pixi task list`; run the `pixi task alias` line again. |
+| A task fails with a syntax error about `for` or `if` | Pixi's task shell is not Bash. Put the logic in a script and let the task run `bash scripts/...`. |
+| `gunzip: ... No such file or directory` | The data is missing: `pixi run download`. |
+| `fastqc: error: unrecognized arguments: -o` | FastQC 0.13 has no `-o`; use `--outdir`. |
+| `[E::bwa_idx_load_from_disk] fail to locate the index files` | Run `pixi run reference` (or `pixi run all`, which runs it). |
+| `PermissionError` when downloading | Raw files are read-only on purpose; `pixi run download` replaces wrong files itself. Do not `chmod` them. |
+| Disk full | The results take about 850 MB (the SAM files, kept as in the lesson). `pixi run clean` removes them. |
+
+## Key points
+
+- Each step is a task; `depends-on` makes Pixi run steps in the right order.
+- One command, `pixi run all`, rebuilds every result from the raw data with the locked software.
+- `pixi run clean && pixi run all` proves that nothing depends on files made by hand.
+- A checksum of the variant records shows that two runs found exactly the same variants.

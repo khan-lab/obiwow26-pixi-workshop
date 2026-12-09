@@ -1,0 +1,6 @@
+---
+title: "Page not found"
+toc: false
+---
+
+This page does not exist. Go to the [home page](index.qmd) or [prepare before the workshop](pages/00-setup.qmd).

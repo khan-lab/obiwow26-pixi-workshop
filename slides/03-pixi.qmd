@@ -1,0 +1,116 @@
+---
+title: "Reproducible Genomics Research with Pixi"
+subtitle: "3. Pixi core"
+sources:
+  - "*CBIO7501, 05 Environments with Pixi*, Aziz Khan. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://khanlab.bio/cbio7501-f26/>"
+  - "*Introduction to Pixi*, Matthew Feickert and The Carpentries Incubator contributors. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://carpentries-incubator.github.io/pixi-introduction/>"
+  - "*Tools for Reproducible Research*, NBIS. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://nbisweden.github.io/workshop-reproducible-research/>"
+  - "Pixi documentation: <https://pixi.prefix.dev/latest/>"
+---
+
+## `pixi init`: the project gets a manifest
+
+```bash
+cd ~/obiwow-pixi/ltee-project
+pixi init -c conda-forge -c bioconda
+```
+
+```toml
+[workspace]
+channels = ["conda-forge", "bioconda"]
+name = "ltee-project"
+platforms = ["osx-arm64"]
+
+[dependencies]
+```
+
+## `pixi add`: three things happen
+
+```bash
+pixi add python            # conda-forge
+pixi add samtools bwa      # Bioconda
+```
+
+- `pixi.toml`: `samtools = ">=1.25,<2"`, your **intent**
+- `pixi.lock`: the exact file of every package and dependency, the **fact**
+- `.pixi/`: the installed environment, **disposable**
+
+## `pixi run` and `pixi shell`
+
+```bash
+pixi run samtools --version     # one command, inside the environment
+samtools --version              # not found: not on your laptop
+
+pixi shell                      # a shell inside the environment
+exit
+```
+
+Scripts, tasks, clusters: `pixi run`.
+
+## Tasks: commands with a name
+
+```bash
+pixi task add download "python scripts/download_data.py"
+pixi run download
+pixi task list
+```
+
+The task uses the project's Python, on every machine.
+
+## One lock file, four platforms
+
+```bash
+pixi workspace platform add linux-64 linux-aarch64 osx-64 osx-arm64
+```
+
+**Found while building this workshop (2026-12-08):** without exact versions,
+one solve gave
+
+| Platform | samtools |
+|----------|---------:|
+| `linux-64`, `osx-64` | 1.24 |
+| `osx-arm64`, `linux-aarch64` | 1.25 |
+
+Pin what makes your results: `pixi add "samtools==1.25" "bwa==0.7.19"`
+
+## And Windows?
+
+```bash
+pixi workspace platform add win-64
+```
+
+```text
+Error: × failed to solve requirements of environment 'default' for platform 'win-64'
+  ╰─▶ No candidates were found for samtools ==1.25.
+```
+
+Pixi tells you **now**, not your Windows colleague next month.
+Windows users: WSL2 (Linux).
+
+## Break it 1: delete the environment
+
+```bash
+rm -rf .pixi
+pixi install --locked
+pixi run samtools --version
+```
+
+`--locked`: install exactly `pixi.lock`, or stop.
+
+The environment is disposable. **The lock file is what matters.**
+
+## Break it 2: change one version
+
+```bash
+pixi add "samtools==1.21"
+```
+
+One manifest line changed **two packages on every platform**:
+
+| Platform | samtools | htslib |
+|----------|---------:|-------:|
+| `linux-64`, `osx-64` | 1.21 | **1.24** |
+| `osx-arm64`, `linux-aarch64` | 1.21 | **1.21** |
+
+Old lock file, new manifest: `pixi install --locked` →
+`lock file not up-to-date with the workspace`

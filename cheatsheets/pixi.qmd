@@ -1,0 +1,138 @@
+---
+title: "Pixi"
+subtitle: "Pixi is a package manager that gives each project its own software environment, and a lock file that rebuilds it exactly."
+description: "This sheet groups the workshop's Pixi commands by task, from `pixi init` to running on a cluster. Each group links to the part that teaches it."
+sources:
+  - "**Adapted from:** *CBIO7501, Pixi cheat sheet*, Aziz Khan. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://khanlab.bio/cbio7501-f26/cheatsheets/pixi.html>"
+---
+
+## Start and add software
+
+| What you want | Command |
+|------------|------------------------|
+| Make the current folder a workspace, with the bioinformatics channels | `pixi init -c conda-forge -c bioconda` |
+| ... or a new folder | `pixi init NAME -c conda-forge -c bioconda` |
+| Find a package, in a workspace (searches its channels) | `pixi search samtools` |
+| ... outside a workspace (otherwise only conda-forge is searched) | `pixi search -c conda-forge -c bioconda samtools` |
+| ... for another platform ("No packages found": none for it) | `pixi search -p win-64 samtools` |
+| Add packages (updates `pixi.toml` and `pixi.lock`, installs) | `pixi add samtools bwa` |
+| Add an exact version | `pixi add "samtools==1.25"` |
+| Add with a version range | `pixi add "samtools>=1.24,<2"` |
+| Remove a package | `pixi remove bwa` |
+| Start from a Conda `environment.yml` | `pixi init --import environment.yml` |
+
+Taught in [Part 3, steps 1 and 2](../pages/03-pixi.qmd#turn-the-project-into-a-pixi-workspace);
+the import in [Part 6](../pages/06-your-projects.qmd#already-have-a-conda-environment).
+
+## Run
+
+| What you want | Command |
+|------------|------------------------|
+| Run a command in the project's environment | `pixi run samtools --version` |
+| Open a shell in the environment (leave with `exit`) | `pixi shell` |
+| Run a tool once, without adding it to a project | `pixi exec cookiecutter --version` |
+| ... from Bioconda, in an exact version | `pixi exec -c conda-forge -c bioconda --spec "fastqc==0.12.1" -- fastqc --help` |
+
+See [Part 3, step 3](../pages/03-pixi.qmd#pixi-run-and-pixi-shell) and
+[Part 1](../pages/01-why.qmd#the-same-command-one-year-apart).
+
+## See what you have
+
+| What you want | Command |
+|------------|------------------------|
+| Installed packages, with versions | `pixi list` |
+| Only the ones you asked for | `pixi list --explicit` |
+| Why a package is there | `pixi tree samtools` |
+| What the lock file says for each platform | `grep "^- conda: .*/samtools-" pixi.lock` |
+| Pixi's version, platform, cache folder | `pixi info` |
+
+## The lock file
+
+| What you want | Command |
+|------------|------------------------|
+| Rebuild exactly what the lock file says; stop if it is out of date | `pixi install --locked` |
+| The same, but ignore a lock file that is out of date | `pixi install --frozen` |
+| Run a task, checking the lock file first | `pixi run --locked all` |
+| Write or update `pixi.lock` without installing | `pixi lock` |
+| Newer versions within the limits in `pixi.toml` | `pixi update` |
+| Raise the limits in `pixi.toml` to the newest versions | `pixi upgrade` |
+| Delete the installed environment (`.pixi/`); the lock file stays | `pixi clean` |
+
+Share `pixi.toml` and `pixi.lock` together. See
+[Part 3, Break it](../pages/03-pixi.qmd#break-it-delete-the-environment) and
+[Part 5](../pages/05-reproduce.qmd#rebuild-in-a-fresh-folder).
+
+## Platforms
+
+| What you want | Command |
+|------------|------------------------|
+| Lock for more platforms | `pixi workspace platform add linux-64 linux-aarch64 osx-64 osx-arm64` |
+| Remove one | `pixi workspace platform remove win-64` |
+| List them, and this machine's | `pixi workspace platform list` |
+
+Platform names: `linux-64` (most Linux, WSL2, clusters), `linux-aarch64`,
+`osx-arm64` (Apple silicon), `osx-64` (Intel Mac), `win-64`. See
+[Part 3, step 5](../pages/03-pixi.qmd#several-platforms).
+
+## Tasks
+
+| What you want | Command |
+|------------|------------------------|
+| List the tasks | `pixi task list` |
+| Add a task | `pixi task add qc "COMMAND" --description "TEXT"` |
+| ... that runs after another one | `pixi task add qc "COMMAND" --depends-on download` |
+| One task that runs others | `pixi task alias all qc summary` |
+| Remove a task | `pixi task remove all` |
+| Run a task (and what it depends on) | `pixi run all` |
+
+See [Part 4](../pages/04-workflow.qmd#one-command-for-everything).
+
+## On a cluster
+
+| What you want | Command |
+|------------|------------------------|
+| Put the package cache on project storage (absolute path, in `~/.bashrc`) | `export PIXI_CACHE_DIR=/cluster/projects/NAME/pixi-cache` |
+| Free space in the cache | `pixi clean cache` |
+| See the cluster's C library version (`__glibc`) | `pixi info` |
+
+See [Part 6, step 3](../pages/06-your-projects.qmd#pixi-on-an-hpc-cluster).
+
+## Pixi itself, and your own tools
+
+| What you want | Command |
+|------------|------------------------|
+| Version / update Pixi | `pixi --version`, `pixi self-update` |
+| Install a tool for yourself, outside any project | `pixi global install cookiecutter` |
+| List those tools | `pixi global list` |
+
+## `pixi.toml` at a glance
+
+The workshop's project (`ltee-project/pixi.toml`), shortened:
+
+```{.toml}
+[workspace]
+channels = ["conda-forge", "bioconda"]
+platforms = ["osx-arm64", "linux-64", "linux-aarch64", "osx-64"]
+
+[dependencies]                 # what you ask for; pixi.lock has what you got
+python = ">=3.15.2,<3.16"
+samtools = "==1.25"            # exact versions for the tools that make results
+bcftools = "==1.25"
+
+[tasks]
+download = { cmd = "python scripts/download_data.py", description = "Download the reads and the reference genome; verify checksums" }
+qc = { cmd = "fastqc ...", depends-on = ["download"] }
+all = { depends-on = ["qc", "summary"] }
+```
+
+## Official references
+
+Pixi has no official cheat sheet. Its command reference lists every command
+and option, and Pixi installs the same packages as Conda, so the Conda cheat
+sheet maps over:
+
+- **Pixi command reference**: <https://pixi.prefix.dev/latest/reference/cli/pixi/>
+- Pixi, *Switching from Conda*: <https://pixi.prefix.dev/latest/switching_from/conda/>
+- Pixi, *Advanced tasks*: <https://pixi.prefix.dev/latest/workspace/advanced_tasks/>
+- **Conda cheat sheet**, from the Conda project: <https://docs.conda.io/projects/conda/en/latest/user-guide/cheatsheet.html>
+- The full course's Pixi cheat sheet adds features and several environments: <https://khanlab.bio/cbio7501-f26/cheatsheets/pixi.html>

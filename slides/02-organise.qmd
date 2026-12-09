@@ -1,0 +1,68 @@
+---
+title: "Reproducible Genomics Research with Pixi"
+subtitle: "2. Organise a project"
+sources:
+  - "*CBIO7501, 02 Project organization*, Aziz Khan. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://khanlab.bio/cbio7501-f26/>"
+  - "*FAIR in (biological) practice*, The Carpentries Incubator. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://carpentries-incubator.github.io/fair-bio-practice/>"
+  - "Noble WS (2009). A quick guide to organizing computational biology projects. *PLoS Comput Biol* 5:e1000424. <https://doi.org/10.1371/journal.pcbi.1000424>"
+  - "Wilson G et al. (2017). Good enough practices in scientific computing. *PLoS Comput Biol* 13:e1005510. <https://doi.org/10.1371/journal.pcbi.1005510>"
+---
+
+## Sketch first (8 minutes, on paper)
+
+Three *E. coli* samples. The project needs:
+
+- 6 FASTQ files (figshare), a reference genome (NCBI)
+- a sample sheet; sources and checksums
+- 3 scripts; the software environment
+- QC reports, alignments, variant calls, a summary
+- a README and a licence
+
+::: {.prompt}
+Draw the folders. Mark what you **never edit** and what you can **delete and rebuild**.
+:::
+
+## Three rules
+
+1. **Raw data is read-only**: downloaded by a script, checked by checksums
+2. **Everything derived can be deleted and rebuilt** by code
+3. **Metadata is small, hand-written and kept with the code**
+
+Paths are relative to the project folder: it works wherever it is copied.
+
+## One command, nothing installed
+
+```bash
+cd ~/obiwow-pixi
+pixi exec cookiecutter obiwow26-pixi-workshop/template
+```
+
+`pixi exec` runs a tool in a temporary environment.
+
+```bash
+command -v cookiecutter || echo "not installed"
+```
+
+## What you get
+
+```text
+ltee-project/
+├── README.md         how to reproduce it
+├── LICENSE
+├── .gitignore        data, results, environments stay out of Git
+├── data/raw/         read-only, downloaded
+├── data/processed/   made by code
+├── metadata/         samples.tsv, sources.tsv, checksums.sha256
+├── scripts/          code
+└── results/          rebuilt by `pixi run all`
+```
+
+Compare with your sketch. What did you do differently?
+
+## What is missing?
+
+The folders say where files go.
+
+They do not say **which samtools** made the results.
+
+That is Part 3.
