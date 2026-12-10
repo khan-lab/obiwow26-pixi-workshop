@@ -40,8 +40,8 @@ OK: all 7 raw files present, sha256 verified, read-only
 ```
 
 ::: {.prompt}
-Not prepared? Start the *Prepare before the workshop* page now, and follow on
-a neighbour's screen while it downloads.
+Not prepared? Start the *Setup* page now, and follow on
+the instructor's shared screen while it downloads.
 :::
 
 ## What "reproducible" means

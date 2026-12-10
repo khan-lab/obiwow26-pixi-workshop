@@ -156,7 +156,7 @@ analysis) and `pixi.lock` (this website). The main tools:
 
 ## 6. People
 
-Workshop author and instructor: Aziz Khan (MBZUAI). Thanks to the organisers
+Workshop author and instructor: Aziz Khan (MBZUAI). Helpers: Shinya Yoshida and Yusuf Maulana (MBZUAI). Thanks to the organisers
 of the Oslo Bioinformatics Workshop Week 2026 (BiLS Trainee Committee,
 University of Oslo), and to the authors of every lesson listed above.
 

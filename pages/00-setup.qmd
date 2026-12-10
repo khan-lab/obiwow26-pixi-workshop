@@ -1,6 +1,6 @@
 ---
 title: "Prepare before the workshop"
-subtitle: "Install Pixi and download everything the workshop needs at home, before Friday 11 December, because classroom Wi-Fi is slow."
+subtitle: "Install Pixi and download everything the workshop needs at home, before Friday 11 December."
 description: "Pixi installs all the other software for you, without administrator rights. You then prefetch 470 MB of software and 115 MB of data, and run the example analysis once, in about 2 minutes."
 sources:
   - "**Adapted from:** *CBIO7501, 00 Setup and pre-course*, Aziz Khan. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). <https://khanlab.bio/cbio7501-f26/pages/00-setup.html>"
@@ -12,9 +12,9 @@ test:
 ---
 
 ::: {.at-a-glance}
-- **Time:** 20 to 30 minutes, mostly waiting for downloads. Do it at home or in the office, **before Friday 11 December**: classroom Wi-Fi is slow.
+- **Time:** 20 to 30 minutes. Complete this **before Friday 11 December**.
 - **You need:** a laptop with macOS, Linux or Windows 10/11, 10 GB of free disk space, and an internet connection. No administrator rights needed (except to install WSL2 on Windows).
-- **You will have:** Pixi installed, the workshop files in `~/obiwow-pixi/`, and the software and data already downloaded, so the workshop does not depend on the Wi-Fi.
+- **You will have:** Pixi installed, the workshop files in `~/obiwow-pixi/`, and the software and data already downloaded, so nothing large is downloaded during the workshop.
 - **New to the command line?** Practise with [Bash 101](bash.qmd) before Friday (60 to 90 minutes, at home).
 :::
 
@@ -27,9 +27,7 @@ test:
 | Windows 10 or 11 | Install **WSL2** with Ubuntu (step 1), then work in the Ubuntu terminal and follow the *Linux / macOS* tabs. |
 
 Why WSL2 on Windows? Three tools of the workflow, `bwa`, `samtools` and
-`bcftools`, have **no Windows build** on conda-forge or Bioconda (checked
-2026-12-08 with `pixi search --platform win-64`: no packages found; FastQC
-and MultiQC do exist for Windows). Pixi itself works on Windows, but the
+`bcftools`, have **no Windows build** on conda-forge or Bioconda. Pixi itself works on Windows, but the
 variant-calling workflow cannot. WSL2 runs a real Linux on your laptop, so
 everything works there.
 

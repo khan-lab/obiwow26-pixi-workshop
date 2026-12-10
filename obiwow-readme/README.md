@@ -16,6 +16,11 @@ folder only links to them.
 
 - Aziz Khan, MBZUAI, Abu Dhabi
 
+#### Helpers
+
+- Shinya Yoshida, MBZUAI, Abu Dhabi
+- Yusuf Maulana, MBZUAI, Abu Dhabi
+
 ## Learning objectives
 
 After this workshop you can:

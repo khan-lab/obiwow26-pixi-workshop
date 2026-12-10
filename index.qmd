@@ -36,6 +36,9 @@ machine.]{.home-subtitle}
 [Instructor]{.event-fact-label} [Aziz Khan (MBZUAI)]{.event-fact-value}
 :::
 ::: {.event-fact}
+[Helpers]{.event-fact-label} [Shinya Yoshida and Yusuf Maulana (MBZUAI)]{.event-fact-value}
+:::
+::: {.event-fact}
 [You need]{.event-fact-label} [A laptop with [Pixi installed and the files prefetched](pages/00-setup.qmd), and basic command-line skills ([Bash 101](pages/bash.qmd)). No genomics, Pixi or Conda experience needed.]{.event-fact-value}
 :::
 ::::

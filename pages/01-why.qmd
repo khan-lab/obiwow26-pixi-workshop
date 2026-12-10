@@ -49,9 +49,9 @@ that the data is present and unchanged (it compares checksums). It takes a
 few seconds if you prepared; the first time it takes minutes.
 
 ::: {.callout-warning title="Not prepared?"}
-Start the [preparation](00-setup.qmd) now, steps 2 to 4, and follow along on
-a neighbour's screen while it downloads. Tell the instructor if the download
-is very slow.
+Start the [Setup](00-setup.qmd) page now, steps 2 to 4, and follow along on
+the instructor's shared screen while it downloads. Tell the instructor or a
+helper if the download is very slow.
 :::
 
 ## 2. What "reproducible" means (3 minutes)
@@ -115,7 +115,7 @@ pixi exec -c conda-forge -c bioconda --spec "fastqc==0.13.0" -- fastqc --help | 
 A script with `fastqc -o results/ ...` worked with 0.12.1 and now stops with
 `fastqc: error: unrecognized arguments: -o`. The script did not change. The
 software did. (The first command downloads FastQC 0.12.1, about 12 MB. On
-slow Wi-Fi, watch the instructor's screen instead.)
+slow Wi-Fi, watch the instructor's shared screen instead.)
 
 Breaking is the friendly case: you notice. The other case is a result that
 changes quietly. The Data Carpentry lesson that our workflow comes from
@@ -166,7 +166,7 @@ version. All of them are recorded in `pixi.lock`.
 |---------|------------|
 | `pixi: command not found` | Open a new terminal; or `export PATH="$HOME/.pixi/bin:$PATH"`. |
 | `cd: no such file or directory: .../ltee-project` | You have not downloaded the workshop files: [preparation, step 3](00-setup.qmd#get-the-workshop-files). |
-| `pixi run download` downloads for minutes | You did not prepare, or prepared in another folder. Let it run; follow on a neighbour's screen. |
+| `pixi run download` downloads for minutes | You did not prepare, or prepared in another folder. Let it run; follow on the instructor's shared screen. |
 | `FAILED ... checksum differs` | A raw file changed or the download broke. Run `pixi run download` again: it replaces wrong files. |
 
 ## Key points
