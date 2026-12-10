@@ -123,7 +123,7 @@ Have a quick look at the script the template gave you:
 sed -n '/bwa mem/,/bcftools stats/p' scripts/run_variant_calling.sh
 ```
 
-```{.bash .norun}
+```text
     bwa mem "$genome" "$fq1" "$fq2" > "$sam"
     samtools view -S -b "$sam" > "$bam"
     samtools sort -o "$sorted_bam" "$bam"
@@ -186,7 +186,7 @@ written to results/summary.tsv
 ```
 
 ::: {.callout-important title="Check 4.1 (workshop outcome 3)"}
-Compare your summary with the expected one (no output means identical):
+Compare your summary with the expected one; `PASS` means identical:
 
 ```{.bash .run}
 diff results/summary.tsv ~/obiwow-pixi/obiwow26-pixi-workshop/tests/expected/summary.tsv && echo "PASS: same variants as expected"
@@ -243,6 +243,8 @@ Checkpoint: end of Part 4
 | Problem | What to do |
 |---------|------------|
 | `unknown task 'all'` | Check the spelling with `pixi task list`; run the `pixi task alias` line again. |
+| Check 4.1: `results/summary.tsv: No such file or directory` | `pixi run all` stopped early: scroll up to the first error, fix it, and run `pixi run all` again. |
+| Check 4.1: `diff` prints lines and no `PASS` | Your numbers differ. Compare `pixi list --explicit` with the versions in step 1, or copy the [Part 4 checkpoint](checkpoints.qmd#part-4). |
 | A task fails with a syntax error about `for` or `if` | Pixi's task shell is not Bash. Put the logic in a script and let the task run `bash scripts/...`. |
 | `gunzip: ... No such file or directory` | The data is missing: `pixi run download`. |
 | `fastqc: error: unrecognized arguments: -o` | FastQC 0.13 has no `-o`; use `--outdir`. |

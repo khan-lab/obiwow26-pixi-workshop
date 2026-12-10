@@ -31,9 +31,11 @@ Checks you will pass: **3.1** (step 3) and **3.2** (step 6).
 ## 1. Turn the project into a Pixi workspace
 
 ::: {.panel-tabset group="os"}
-### Linux / macOS
+### macOS
 Work in your terminal.
-### Windows
+### Linux
+Work in your terminal.
+### Windows (WSL2)
 Work in the **Ubuntu (WSL2)** terminal. Native Windows cannot run the
 variant-calling tools: `bwa`, `samtools` and `bcftools` have no Windows build.
 :::
@@ -46,9 +48,9 @@ cat pixi.toml
 
 ```toml
 [workspace]
-channels = ["conda-forge", "bioconda"]
+channels = ['conda-forge', 'bioconda']
 name = "ltee-project"
-platforms = ["osx-arm64"]
+platforms = ['osx-arm64']
 version = "0.1.0"
 
 [tasks]
@@ -61,7 +63,8 @@ come from, in order of priority: [conda-forge](https://conda-forge.org/) for
 general software, [Bioconda](https://bioconda.github.io/) for bioinformatics.
 `platforms` lists the operating systems the environment must work on; Pixi
 filled in yours (`linux-64`, `linux-aarch64`, `osx-64` or `osx-arm64`). If
-Git knows your name, Pixi also adds an `authors` line.
+Git knows your name, Pixi also adds an `authors` line. Single and double
+quotes mean the same in TOML; Pixi versions before 0.86 write double quotes.
 
 ## 2. Add packages
 
@@ -130,7 +133,8 @@ it. samtools is installed in the project, not on your laptop.
 
 `pixi shell` starts a shell *inside* the environment until you type `exit`.
 Handy for trying things; `pixi run` is better in scripts, tasks and on
-clusters.
+clusters. Type these three lines one at a time: pasted together, the last
+`exit` can close your terminal.
 
 ```{.bash .norun}
 pixi shell
@@ -141,7 +145,7 @@ exit
 ::: {.callout-important title="Check 3.1 (workshop outcome 1)"}
 In **your** project, `pixi run samtools --version` prints a version, plain
 `samtools --version` does not (unless samtools was already installed on your
-laptop), and `pixi list samtools bwa python` shows the three tools you added.
+laptop), and `pixi list 'samtools|bwa|python'` shows the three tools you added.
 :::
 
 ## 4. Tasks
@@ -156,7 +160,7 @@ pixi task list
 ```
 
 ```text
-✔ Added task `download`: python scripts/download_data.py, description = "Download the reads and the reference genome; verify checksums"
+✔ Added task `download`: { cmd = "python scripts/download_data.py", description = "Download the reads and the reference genome; verify checksums" }
 ✨ Pixi task (download): python scripts/download_data.py: (Download the reads and the reference genome; verify checksums)
 ltee_subset: 6 file(s) to fetch
   using cached /home/you/.cache/ltee-data/sub.tar.gz (md5 matches the provider)
@@ -184,7 +188,7 @@ grep platforms pixi.toml
 ✔ Added linux-aarch64
 ✔ Added osx-64
 ✔ Platform osx-arm64 is already present; nothing to do
-platforms = ["osx-arm64", "linux-64", "linux-aarch64", "osx-64"]
+platforms = ['osx-arm64', "linux-64", "linux-aarch64", "osx-64"]
 ```
 
 Pixi solved the environment for all four platforms and wrote each one into
@@ -246,15 +250,20 @@ The environment is disposable; the lock file is what matters. Delete the
 environment and rebuild it **from the lock file only**:
 
 ```{.bash .run}
-rm -rf .pixi
+cd ~/obiwow-pixi/ltee-project
+pixi clean
 pixi install --locked
 pixi run samtools --version | head -1
 ```
 
 ```text
+Removed ... MiB
 ✔ The default environment has been installed.
 samtools 1.25
 ```
+
+`pixi clean` deletes the installed environment (in `.pixi/`) and nothing
+else: `pixi.toml`, `pixi.lock` and your files stay.
 
 `--locked` means: install exactly what `pixi.lock` says, and stop with an
 error if the lock file does not match the manifest. It is fast because the
@@ -355,10 +364,11 @@ and a `download` task; `pixi install --locked` works. Behind? See
 
 | Problem | What to do |
 |---------|------------|
-| `pixi init`: `pixi.toml already exists` | You ran it twice; that is fine, carry on. |
+| `cd: no such file or directory: .../ltee-project` | You do not have the project from Part 2: copy the [Part 2 checkpoint](checkpoints.qmd#part-2). |
+| `pixi init`: `pixi.toml already exists` | Run `pwd`: it must end in `obiwow-pixi/ltee-project`. If it does, you ran `pixi init` twice: carry on. If not, `cd ~/obiwow-pixi/ltee-project`. |
 | `No candidates were found for samtools` | The platform list includes `win-64`, or a typo in the package name. `pixi workspace platform remove win-64`. |
 | `lock file not up-to-date with the workspace` | `pixi.toml` changed after `pixi.lock` was written. Run `pixi install` (without `--locked`) to update the lock file, then use `--locked` again. |
-| `the environment directory has moved` | You moved or renamed the project folder. Run `rm -rf .pixi` and the command again. |
+| `the environment directory has moved` | You moved or renamed the project folder. Run `pixi clean` and the command again. |
 | `pixi shell` does nothing visible | It worked: you are in a new shell. `exit` leaves it. |
 
 ## Key points

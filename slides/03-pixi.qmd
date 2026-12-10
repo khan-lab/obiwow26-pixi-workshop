@@ -17,9 +17,9 @@ pixi init -c conda-forge -c bioconda
 
 ```toml
 [workspace]
-channels = ["conda-forge", "bioconda"]
+channels = ['conda-forge', 'bioconda']
 name = "ltee-project"
-platforms = ["osx-arm64"]
+platforms = ['osx-arm64']
 
 [dependencies]
 ```
@@ -90,7 +90,7 @@ Windows users: WSL2 (Linux).
 ## Break it 1: delete the environment
 
 ```bash
-rm -rf .pixi
+pixi clean
 pixi install --locked
 pixi run samtools --version
 ```
@@ -114,3 +114,5 @@ One manifest line changed **two packages on every platform**:
 
 Old lock file, new manifest: `pixi install --locked` →
 `lock file not up-to-date with the workspace`
+
+Then back to 1.25: `pixi add "samtools==1.25"` (Part 4 needs it).

@@ -14,7 +14,7 @@ made by running this site's commands from scratch, and
 Run the commands in `~/obiwow-pixi`, the folder that contains
 `obiwow26-pixi-workshop/`.
 
-## Part 2 {#part-2}
+## End of Part 2: start Part 3 here {#part-2}
 
 Start Part 3 with the project as the template made it:
 
@@ -25,7 +25,7 @@ cp -R obiwow26-pixi-workshop/checkpoints/part2/ltee-project ltee-project
 cd ltee-project
 ```
 
-## Part 3 {#part-3}
+## End of Part 3: start Part 4 here {#part-3}
 
 Start Part 4 with Python, samtools and BWA locked for four platforms, and a
 `download` task:
@@ -39,7 +39,7 @@ pixi install --locked
 pixi run download
 ```
 
-## Part 4 {#part-4}
+## End of Part 4: start Part 5 here {#part-4}
 
 Start Part 5 with the finished workflow:
 

@@ -14,7 +14,7 @@ set -euo pipefail
 
 platform=${1:-linux/arm64}
 shift || true
-pixi_version=${PIXI_VERSION:-v0.83.0}
+pixi_version=${PIXI_VERSION:-v0.86.0}
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 trap 'chmod -R u+w "$work" 2>/dev/null; rm -rf "$work"' EXIT

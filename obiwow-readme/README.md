@@ -40,9 +40,8 @@ After this workshop you can:
   everything else: FastQC, MultiQC, BWA, samtools, bcftools, Python.
 - 10 GB of free disk space (about 7 GB used by the end).
 - **Before the workshop**, follow the
-  [preparation page](https://khanlab.bio/obiwow26-pixi-workshop/pages/00-setup.html):
-  it downloads the software (about 470 MB) and the data (115 MB) in advance,
-  because classroom Wi-Fi is slow.
+  [Setup page](https://khanlab.bio/obiwow26-pixi-workshop/pages/00-setup.html):
+  it downloads the software (about 470 MB) and the data (115 MB) in advance.
 
 ## How to run the code
 

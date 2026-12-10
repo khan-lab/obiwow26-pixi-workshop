@@ -73,6 +73,6 @@ one task. Show `pixi task list` and `pixi list --explicit`, and say which
 
 - Website: **khanlab.bio/obiwow26-pixi-workshop**
 - Code: **github.com/khan-lab/obiwow26-pixi-workshop**
-- Feedback: the OBiWoW form, and GitHub issues
+- Feedback: scan the QR code on the screen; problems with the material: GitHub issues
 
 Text and slides CC BY 4.0, code MIT.

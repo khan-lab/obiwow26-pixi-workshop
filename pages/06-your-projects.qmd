@@ -26,13 +26,14 @@ After this part you can:
 ## 1. Your own project (5 minutes): the exit task
 
 Use the project you made in [Part 2](02-organise.qmd#try-it-yourself-if-you-have-time)
-(`my-own-project`), or make a new one with `pixi init my-own-project -c conda-forge -c bioconda`.
-Then add **your** tools, your laptop's and your cluster's platforms, and one
-task. Here with seqkit as a stand-in for your tools:
+(`my-own-project`); if you skipped that step, the `pixi init` line below makes
+the folder for you. Then add **your** tools, your laptop's and your cluster's
+platforms, and one task. Here with seqkit as a stand-in for your tools:
 
 ```{.bash .run}
-cd ~/obiwow-pixi/my-own-project
-pixi init -c conda-forge -c bioconda
+cd ~/obiwow-pixi
+pixi init my-own-project -c conda-forge -c bioconda
+cd my-own-project
 pixi workspace platform add linux-64 osx-arm64
 pixi add seqkit
 pixi task add stats "seqkit stats data/raw/*.fastq" --description "Read statistics of the raw FASTQ files"
@@ -47,12 +48,15 @@ Name    Version  Build       Size       Kind   Source
 seqkit  2.14.0   h...        ...        conda  https://conda.anaconda.org/bioconda
 ```
 
+The `stats` task needs FASTQ files: put your own in `data/raw/` before you
+run it with `pixi run stats`.
+
 Find your tools with `pixi search NAME` (Bioconda names R/Bioconductor
 packages `bioconductor-...`, for example `bioconductor-deseq2`; R itself is
 `r-base` on conda-forge).
 
 ::: {.callout-important title="Exit task (workshop outcome 4)"}
-Show the instructor or a helper (or write in the feedback form) the output of `pixi task list`
+Show the instructor or a helper (or paste in the Zoom chat) the output of `pixi task list`
 and `pixi list --explicit` for **your** project, and the `PIXI_CACHE_DIR`
 you would use on your cluster (step 3).
 :::
@@ -71,9 +75,9 @@ cat pixi.toml
 
 ```toml
 [workspace]
-channels = ["conda-forge", "bioconda"]
+channels = ['conda-forge', 'bioconda']
 name = "my-old-env"
-platforms = ["osx-arm64"]
+platforms = ['osx-arm64']
 version = "0.1.0"
 
 [tasks]
@@ -166,8 +170,8 @@ Pixi needs no administrator rights, so it works on most clusters:
 
 ## Feedback
 
-<!-- FEEDBACK PLACEHOLDER: add the OBiWoW feedback form link here when the organisers share it. -->
-Please fill in the OBiWoW feedback form (link from the organisers). Problems
+Please fill in the feedback form: the instructor shows its QR code at the
+end of the workshop. Problems
 with the material, or ideas: [open an issue](https://github.com/khan-lab/obiwow26-pixi-workshop/issues).
 
 ## Clean up

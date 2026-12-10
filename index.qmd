@@ -77,12 +77,12 @@ pipeline is given; the workshop is about making it reproducible.
 
 After this workshop you can:
 
-| # | Outcome | How you show it (not by copying) |
-|---|---------|----------------------------------|
-| 1 | Create a reproducible software environment and install bioinformatics tools using Pixi. | [Part 3](pages/03-pixi.qmd), check 3.1: in *your* project, `pixi run samtools --version` works and plain `samtools --version` does not; `pixi list` shows the tools you added. |
-| 2 | Lock and recreate an environment using a Pixi lock file on another machine. | [Part 3](pages/03-pixi.qmd), check 3.2: you delete `.pixi/` and rebuild it with `pixi install --locked`, and you get the error when the lock file is out of date. [Part 5](pages/05-reproduce.qmd): a neighbour (or a clean copy) installs *your* `pixi.lock`. |
-| 3 | Run a genomics quality-control and variant-calling workflow with a single command. | [Part 4](pages/04-workflow.qmd), check 4.1: after `pixi run clean`, `pixi run all` in your project rebuilds `results/summary.tsv`, and its checksums match the expected ones. |
-| 4 | Use Pixi to manage software environments for your own research projects, including on HPC clusters. | [Part 6](pages/06-your-projects.qmd), exit task: a `pixi.toml` for one of your own projects, with its tools and one task, and the cache setting you would use on your cluster. |
+| # | Outcome |
+|---|---------|
+| 1 | Create a reproducible software environment and install bioinformatics tools using Pixi. |
+| 2 | Lock and recreate an environment using a Pixi lock file on another machine. |
+| 3 | Run a genomics quality-control and variant-calling workflow with a single command. |
+| 4 | Use Pixi to manage software environments for your own research projects, including on HPC clusters. |
 
 ## Agenda
 

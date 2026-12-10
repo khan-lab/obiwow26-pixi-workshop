@@ -22,9 +22,9 @@ test:
 
 | Your computer | What you do |
 |---------------|-------------|
-| macOS (Apple silicon or Intel) | Use the **Terminal** app. Follow the *Linux / macOS* tabs. |
-| Linux | Use your terminal. Follow the *Linux / macOS* tabs. |
-| Windows 10 or 11 | Install **WSL2** with Ubuntu (step 1), then work in the Ubuntu terminal and follow the *Linux / macOS* tabs. |
+| macOS (Apple silicon or Intel) | Use the **Terminal** app. Follow the *macOS* tabs. |
+| Linux | Use your terminal. Follow the *Linux* tabs. |
+| Windows 10 or 11 | Install **WSL2** with Ubuntu (step 1), then work in the Ubuntu terminal and follow the *Windows (WSL2)* tabs. |
 
 Why WSL2 on Windows? Three tools of the workflow, `bwa`, `samtools` and
 `bcftools`, have **no Windows build** on conda-forge or Bioconda. Pixi itself works on Windows, but the
@@ -35,11 +35,15 @@ everything works there.
 
 ::: {.panel-tabset group="os"}
 
-### Linux / macOS
+### macOS
 
 Nothing to do. Go to step 2.
 
-### Windows
+### Linux
+
+Nothing to do. Go to step 2.
+
+### Windows (WSL2)
 
 Open **PowerShell as Administrator** (right-click, *Run as administrator*) and run:
 
@@ -49,8 +53,8 @@ wsl --install -d Ubuntu
 
 Restart when asked. Ubuntu then opens and asks for a Linux user name and
 password (they do not need to match your Windows ones). From now on, open
-**Ubuntu** from the Start menu whenever this workshop says "terminal", and
-follow the *Linux / macOS* instructions.
+**Ubuntu** from the Start menu whenever this workshop says "terminal". In
+every set of tabs on this site, choose *Windows (WSL2)*.
 
 Keep your workshop files inside Linux (`~/obiwow-pixi`), not under
 `/mnt/c/...`: it is much faster. Microsoft's guide:
@@ -62,7 +66,16 @@ Keep your workshop files inside Linux (`~/obiwow-pixi`), not under
 
 ::: {.panel-tabset group="os"}
 
-### Linux / macOS
+### macOS
+
+```{.bash .norun}
+curl -fsSL https://pixi.sh/install.sh | sh
+```
+
+The installer puts `pixi` in `~/.pixi/bin` and adds that folder to your
+`PATH`. **Close the terminal and open a new one.**
+
+### Linux
 
 ```{.bash .norun}
 curl -fsSL https://pixi.sh/install.sh | sh
@@ -72,11 +85,17 @@ No `curl`? Use `wget -qO- https://pixi.sh/install.sh | sh`. The installer
 puts `pixi` in `~/.pixi/bin` and adds that folder to your `PATH`. **Close the
 terminal and open a new one.**
 
-### Windows
+### Windows (WSL2)
 
-Install Pixi **inside Ubuntu (WSL2)** with the *Linux / macOS* command. A
-native Windows install is not needed for this workshop; if you want one
-anyway, run this in PowerShell:
+Install Pixi **inside Ubuntu (WSL2)**, in the Ubuntu terminal:
+
+```{.bash .norun}
+curl -fsSL https://pixi.sh/install.sh | sh
+```
+
+Close the Ubuntu terminal and open a new one. A native Windows install is
+not needed for this workshop; if you want one anyway, run this in
+PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -c "irm -useb https://pixi.sh/install.ps1 | iex"
@@ -91,7 +110,7 @@ pixi --version
 ```
 
 ```text
-pixi 0.83.0
+pixi 0.86.0
 ```
 
 A newer version is fine. Already have Pixi? Update it with `pixi self-update`.
@@ -139,14 +158,17 @@ OK: all 7 raw files present, sha256 verified, read-only
 Pixi keeps the packages in its cache, and the task keeps the downloaded data
 in `~/.cache/ltee-data`, so in the workshop nothing big is downloaded again.
 
-Two more small downloads, for Parts 2 and 3:
+Four more small downloads, for Parts 1, 2, 3 and 6:
 
 ```{.bash .run}
+pixi exec -c conda-forge -c bioconda --spec "fastqc==0.12.1" -- fastqc --version
 pixi exec cookiecutter --version
 pixi exec -c conda-forge -c bioconda --spec "samtools==1.21" -- samtools --version | head -1
+pixi exec -c conda-forge -c bioconda seqkit version
 ```
 
 ```text
+FastQC v0.12.1
 Cookiecutter 2.7.1 from ...
 samtools 1.21
 ```

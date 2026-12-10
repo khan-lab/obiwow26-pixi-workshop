@@ -123,7 +123,7 @@ analysis) and `pixi.lock` (this website). The main tools:
 
 | Tool | Version | Citation or home page |
 |------|---------|-----------------------|
-| Pixi | 0.83.0 | <https://pixi.prefix.dev/> |
+| Pixi | 0.86.0 | <https://pixi.prefix.dev/> |
 | FastQC | 0.13.0 | Andrews S. <https://www.bioinformatics.babraham.ac.uk/projects/fastqc/> |
 | MultiQC | 1.35 | Ewels P et al. (2016) *Bioinformatics* 32:3047. <https://doi.org/10.1093/bioinformatics/btw354> |
 | BWA | 0.7.19 | Li H (2013) arXiv:1303.3997. <https://arxiv.org/abs/1303.3997> |

@@ -76,7 +76,9 @@ Created ltee-project/
 ```
 
 ::: {.callout-tip title="Same thing, without the questions"}
-Give the answers on the command line instead (use your own name):
+Use **either** the command above **or** this one, not both: the second one
+stops with `ltee-project already exists`. Here the answers go on the command
+line (use your own name):
 
 ```{.bash .run}
 cd ~/obiwow-pixi

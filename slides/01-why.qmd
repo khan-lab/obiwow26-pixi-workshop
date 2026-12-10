@@ -26,6 +26,19 @@ sources:
 
 Everything is on the website: **khanlab.bio/obiwow26-pixi-workshop**
 
+## How we work today
+
+- **Follow the tutorial pages** and type the commands yourself; the slides show only the key lines.
+- **Questions:** the Zoom chat.
+- **Behind?** The *Catch up* page has the project as it is at the end of each part.
+
+::: {.prompt}
+**Stuck?** Raise your hand in Zoom (*Reactions* → *Raise hand*), then join one
+of the **two breakout rooms**: a helper is in each, Shinya Yoshida and Yusuf
+Maulana. Share your screen there, and come back to the main session when it
+works.
+:::
+
 ## Setup check
 
 ```bash
@@ -35,7 +48,7 @@ pixi run download
 ```
 
 ```text
-pixi 0.83.0
+pixi 0.86.0
 OK: all 7 raw files present, sha256 verified, read-only
 ```
 

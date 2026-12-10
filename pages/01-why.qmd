@@ -39,7 +39,7 @@ pixi run download
 ```
 
 ```text
-pixi 0.83.0
+pixi 0.86.0
 ✨ Pixi task (download): python scripts/download_data.py: (Download the reads and the reference genome; verify checksums)
 OK: all 7 raw files present, sha256 verified, read-only
 ```
@@ -114,8 +114,8 @@ pixi exec -c conda-forge -c bioconda --spec "fastqc==0.13.0" -- fastqc --help | 
 
 A script with `fastqc -o results/ ...` worked with 0.12.1 and now stops with
 `fastqc: error: unrecognized arguments: -o`. The script did not change. The
-software did. (The first command downloads FastQC 0.12.1, about 12 MB. On
-slow Wi-Fi, watch the instructor's shared screen instead.)
+software did. (The first command downloads FastQC 0.12.1, about 12 MB. If
+the download is slow, watch the instructor's shared screen instead.)
 
 Breaking is the friendly case: you notice. The other case is a result that
 changes quietly. The Data Carpentry lesson that our workflow comes from

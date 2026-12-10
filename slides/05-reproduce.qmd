@@ -19,8 +19,9 @@ The recipe rebuilds the rest. (With Git: what `git clone` gives.)
 ## Rebuild it elsewhere
 
 ```bash
-tar -xzf ltee-project-recipe.tar.gz -C fresh-copy
-cd fresh-copy
+mkdir -p ~/obiwow-pixi/fresh-copy
+tar -xzf ~/obiwow-pixi/ltee-project-recipe.tar.gz -C ~/obiwow-pixi/fresh-copy
+cd ~/obiwow-pixi/fresh-copy
 pixi install --locked
 pixi run all
 diff results/summary.tsv ~/obiwow-pixi/ltee-project/results/summary.tsv
@@ -35,9 +36,8 @@ first 16 characters of each `records_sha256` to each other.
 
 ```text
 Error: unsupported-platform
-  × cannot install environment 'default'
-  ╰─▶ The workspace does not support 'osx-arm64' on this machine.
-      Add it with 'pixi workspace platform add osx-arm64'.
+  × The workspace does not support 'osx-arm64' on this machine.
+  │ Add it with 'pixi workspace platform add osx-arm64'.
 ```
 
 A lock file only helps on the platforms it lists.
