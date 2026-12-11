@@ -200,7 +200,7 @@ below, or come 15 minutes early on Friday and we will fix it together.
 | Problem | What to do |
 |---------|------------|
 | `pixi: command not found` | Open a new terminal. Still missing: run `export PATH="$HOME/.pixi/bin:$PATH"` and add that line to `~/.bashrc` or `~/.zshrc`. |
-| A download fails or times out | Run the same command again. Pixi and the download task keep what they already have. |
+| A download fails or times out | Run the same command again. Pixi and the download task keep what they already have. If it keeps failing for the same URL, your network may block that host (some campus, company or public Wi-Fi block `ndownloader.figshare.com` or `ftp.ncbi.nlm.nih.gov`). Connect through a VPN or your phone's personal hotspot and run `pixi run download` again. |
 | `ERROR ... md5 ... does not match` | The download was corrupted (or a proxy changed it). Delete `~/.cache/ltee-data` and run `pixi run download` again. |
 | WSL2: everything is very slow | Your files are under `/mnt/c/`. Work in your Linux home folder: `cd ~`. |
 | Not enough disk space | The whole workshop uses about 7 GB: the software once (1.5 GB; projects share it through Pixi's cache) and 1.2 GB of data and results for each copy of the project you run (up to four by Part 5). `pixi run clean` in a copy you are done with frees 0.9 GB; `pixi clean cache` frees Pixi's package cache if it is full of old packages. |
