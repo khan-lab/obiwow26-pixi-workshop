@@ -1,6 +1,6 @@
 # Reproducible Genomics Research with Pixi
 
-> ### A hands-on workshop at the [Oslo Bioinformatics Workshop Week (OBiWoW)](https://github.com/OBIWOW/OBiWoW-2026) 2026, Norway
+> #### A hands-on workshop at the [Oslo Bioinformatics Workshop Week (OBiWoW)](https://github.com/OBIWOW/OBiWoW-2026) 2026, Norway
 
 Friday 11 December 2026, 09:00 to 12:00 (Oslo time).
 
